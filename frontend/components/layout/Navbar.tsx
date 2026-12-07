@@ -2,13 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   ShoppingBag,
   Search,
   Menu,
   X,
-  Glasses,
   Phone,
   MessageCircle,
 } from "lucide-react";
@@ -61,17 +61,14 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-full bg-brand-primary/10 flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-colors">
-                <Glasses className="w-6 h-6" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl sm:text-2xl font-black tracking-wider text-black">
-                  RIDA <span className="text-brand-primary">OPTICAL</span>
-                </span>
-                <span className="text-[10px] tracking-widest text-gray-500 uppercase font-semibold -mt-1">
-                  Vision Care & Fashion
-                </span>
-              </div>
+              <Image
+                src="/images/rida-optical-logo.jpg"
+                alt="Rida Optical"
+                width={140}
+                height={77}
+                priority
+                className="h-12 sm:h-14 w-auto object-contain"
+              />
             </Link>
           </div>
 

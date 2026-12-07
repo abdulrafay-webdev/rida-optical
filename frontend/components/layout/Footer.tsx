@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  Glasses,
   MapPin,
   Phone,
   Mail,
@@ -33,13 +33,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Col 1: Brand & Contact Info */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-9 h-9 rounded-full bg-brand-primary/20 flex items-center justify-center text-brand-primary">
-                <Glasses className="w-5 h-5" />
-              </div>
-              <span className="text-xl font-bold tracking-wider text-white">
-                RIDA <span className="text-brand-primary">OPTICAL</span>
-              </span>
+            <Link href="/" className="inline-flex items-center gap-2 group bg-white rounded-xl px-3 py-1.5 w-fit">
+              <Image
+                src="/images/rida-optical-logo.jpg"
+                alt="Rida Optical"
+                width={130}
+                height={71}
+                className="h-10 w-auto object-contain"
+              />
             </Link>
             <p className="text-xs text-gray-400 leading-relaxed">
               Your trusted partner for high-precision optical prescription lenses,

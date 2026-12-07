@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { adminLogin } from "@/lib/api";
-import { Lock, Mail, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -38,8 +39,15 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="w-16 h-16 rounded-2xl bg-brand-primary/20 text-brand-primary border border-brand-primary/30 flex items-center justify-center mx-auto mb-4">
-          <ShieldCheck className="w-9 h-9" />
+        <div className="inline-flex items-center justify-center bg-white rounded-2xl px-4 py-2.5 shadow-md mx-auto mb-4">
+          <Image
+            src="/images/rida-optical-logo.jpg"
+            alt="Rida Optical"
+            width={140}
+            height={77}
+            priority
+            className="h-12 w-auto object-contain"
+          />
         </div>
         <h2 className="text-3xl font-black tracking-tight text-white">
           Rida Optical

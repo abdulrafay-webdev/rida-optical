@@ -30,7 +30,6 @@ import {
 } from "@/lib/api";
 import { formatPricePKR } from "@/lib/utils";
 import {
-  ShieldCheck,
   Package,
   Clock,
   Truck,
@@ -646,8 +645,14 @@ export default function AdminDashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-brand-primary/20 text-brand-primary border border-brand-primary/40 flex items-center justify-center font-bold">
-                <ShieldCheck className="w-5 h-5" />
+              <div className="bg-white rounded-xl px-2 py-1 flex items-center justify-center">
+                <Image
+                  src="/images/rida-optical-logo.jpg"
+                  alt="Rida Optical"
+                  width={72}
+                  height={40}
+                  className="h-7 w-auto object-contain"
+                />
               </div>
               <div>
                 <h1 className="text-sm font-black tracking-wide uppercase">
