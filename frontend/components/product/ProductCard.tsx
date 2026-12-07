@@ -37,14 +37,14 @@ export default function ProductCard({ product }: ProductCardProps) {
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Discount / Category Badge */}
-      <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 items-start">
+      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 items-start">
         {hasDiscount && (
-          <span className="bg-red-500 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded shadow-sm">
+          <span className="bg-red-500 text-white text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 rounded shadow-sm">
             Sale
           </span>
         )}
         {product.has_prescription_support && (
-          <span className="bg-brand-navy/90 text-white text-[10px] font-semibold px-2 py-0.5 rounded flex items-center gap-1 backdrop-blur-xs">
+          <span className="bg-brand-navy/90 text-white text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded flex items-center gap-1 backdrop-blur-xs">
             <Sparkles className="w-2.5 h-2.5 text-yellow-300" />
             Rx Ready
           </span>
@@ -54,36 +54,36 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Frame Image Container */}
       <Link
         href={`/product/${product.slug}`}
-        className="relative block w-full aspect-4/3 min-h-[220px] bg-gray-50 overflow-hidden cursor-pointer"
+        className="relative block w-full aspect-4/3 min-h-[120px] sm:min-h-[220px] bg-gray-50 overflow-hidden cursor-pointer"
       >
         <Image
           src={getOptimizedImageUrl(displayImage, { width: 450, height: 350 })}
           alt={product.title}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
+          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-contain p-2.5 sm:p-4 group-hover:scale-105 transition-transform duration-300"
         />
       </Link>
 
       {/* Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
           {/* Category */}
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+          <div className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-0.5 sm:mb-1 truncate">
             {product.primary_category?.name || "Eyewear"}
           </div>
 
           {/* Title */}
           <Link href={`/product/${product.slug}`}>
-            <h3 className="text-sm font-bold text-gray-900 group-hover:text-brand-primary transition-colors line-clamp-1 mb-1.5">
+            <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-brand-primary transition-colors line-clamp-1 mb-1 sm:mb-1.5">
               {product.title}
             </h3>
           </Link>
 
           {/* Color Swatch Dots */}
           {product.variations.length > 0 && (
-            <div className="flex items-center gap-1.5 my-2">
-              <span className="text-[10px] text-gray-400 font-medium mr-1">Colors:</span>
+            <div className="flex items-center flex-wrap gap-1 sm:gap-1.5 my-1.5 sm:my-2">
+              <span className="hidden sm:inline text-[10px] text-gray-400 font-medium mr-1">Colors:</span>
               {product.variations.slice(0, 6).map((v, idx) => {
                 const isSelected = selectedVariationIndex === idx;
                 const hex = v.color.hex_code || "#333333";
@@ -96,7 +96,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     }}
                     title={v.color.name}
                     aria-label={`Select ${v.color.name} color`}
-                    className={`w-3.5 h-3.5 rounded-full border transition-all ${
+                    className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border transition-all ${
                       isSelected
                         ? "ring-2 ring-brand-primary ring-offset-1 scale-110 border-white"
                         : "border-gray-300 hover:scale-105"
@@ -113,13 +113,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         {/* Price & CTA */}
-        <div className="pt-3 border-t border-gray-100 flex items-center justify-between mt-2">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-extrabold text-gray-900">
+        <div className="pt-2.5 sm:pt-3 border-t border-gray-100 flex items-center justify-between gap-1.5 mt-1.5 sm:mt-2">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-1.5 min-w-0">
+            <span className="text-xs sm:text-base font-extrabold text-gray-900 whitespace-nowrap">
               {formatPricePKR(currentPrice)}
             </span>
             {hasDiscount && (
-              <span className="text-xs text-gray-400 line-through">
+              <span className="text-[10px] sm:text-xs text-gray-400 line-through whitespace-nowrap">
                 {formatPricePKR(regularPrice!)}
               </span>
             )}
@@ -127,7 +127,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           <Link
             href={`/product/${product.slug}`}
-            className="px-3 py-1.5 bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white rounded text-xs font-bold transition-colors"
+            className="px-2 py-1 sm:px-3 sm:py-1.5 bg-brand-primary/10 hover:bg-brand-primary text-brand-primary hover:text-white rounded text-[11px] sm:text-xs font-bold transition-colors shrink-0"
           >
             Options
           </Link>

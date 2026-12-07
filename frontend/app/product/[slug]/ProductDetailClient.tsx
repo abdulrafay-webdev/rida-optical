@@ -280,7 +280,7 @@ export default function ProductDetailClient({
             <h2 className="text-xl sm:text-2xl font-black text-gray-900 mb-6">
               You May Also Like
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
