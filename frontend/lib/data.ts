@@ -2478,7 +2478,10 @@ export function getAllProducts(): Product[] {
 }
 
 export function getProductBySlug(slug: string): Product | undefined {
-  return PRODUCTS.find((p) => p.slug === slug);
+  return (
+    PRODUCTS.find((p) => p.slug === slug) ||
+    PRODUCTS.find((p) => p.variations?.some((v) => v.slug === slug))
+  );
 }
 
 export function getFeaturedProducts(limit = 8): Product[] {

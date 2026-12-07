@@ -3,7 +3,7 @@
  */
 
 const IMAGEKIT_ENDPOINT = process.env.NEXT_PUBLIC_IMAGEKIT_ENDPOINT || "https://ik.imagekit.io/ridaoptical";
-const FALLBACK_WP_ORIGIN = "https://ridaoptical.com/wp-content/uploads/";
+const LOCAL_FALLBACK_IMAGE = "/images/placeholder-frame.svg";
 
 export interface ImageTransformOptions {
   width?: number;
@@ -30,13 +30,13 @@ export function getOptimizedImageUrl(
 
   // If already an absolute external URL that isn't ridaoptical, return as is
   if (src.startsWith("http://") || src.startsWith("https://")) {
-    // If it's a ridaoptical.com upload URL, we can optimize it or serve via CDN
+    // If it's a ridaoptical.com upload URL, route via ImageKit CDN or fallback locally
     if (src.includes("ridaoptical.com/wp-content/uploads/")) {
       const cleanPath = src.split("/wp-content/uploads/")[1];
-      if (process.env.NEXT_PUBLIC_USE_IMAGEKIT === "true" && IMAGEKIT_ENDPOINT) {
+      if (process.env.NEXT_PUBLIC_USE_IMAGEKIT !== "false" && IMAGEKIT_ENDPOINT) {
         return buildImageKitUrl(cleanPath, options);
       }
-      return src;
+      return LOCAL_FALLBACK_IMAGE;
     }
     return src;
   }
@@ -47,11 +47,11 @@ export function getOptimizedImageUrl(
   }
 
   // It's a relative WordPress upload path (e.g. '2025/07/...')
-  if (process.env.NEXT_PUBLIC_USE_IMAGEKIT === "true" && IMAGEKIT_ENDPOINT) {
+  if (process.env.NEXT_PUBLIC_USE_IMAGEKIT !== "false" && IMAGEKIT_ENDPOINT) {
     return buildImageKitUrl(src, options);
   }
 
-  return `${FALLBACK_WP_ORIGIN}${src}`;
+  return LOCAL_FALLBACK_IMAGE;
 }
 
 function buildImageKitUrl(relativePath: string, options: ImageTransformOptions): string {

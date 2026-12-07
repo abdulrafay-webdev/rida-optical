@@ -71,7 +71,7 @@ export default function HeroSection() {
 
               <div className="relative w-full aspect-4/3 min-h-[260px] bg-gray-50 rounded-xl overflow-hidden mb-6 flex items-center justify-center">
                 <img
-                  src="https://ridaoptical.com/wp-content/uploads/2025/07/1000424554-scaled.jpg"
+                  src="/images/placeholder-frame.svg"
                   alt="Maybach & Balenciaga Optical Eyewear"
                   className="w-full h-full object-contain p-4 hover:scale-105 transition-transform duration-500"
                 />
@@ -99,7 +99,7 @@ export default function HeroSection() {
                     <span className="text-xl font-black text-gray-900">Rs. 2,199</span>
                   </div>
                   <Link
-                    href="/product/maybach-2"
+                    href="/product/maybach"
                     className="px-4 py-2 bg-brand-navy hover:bg-black text-white text-xs font-bold rounded-lg transition-colors"
                   >
                     Configure Lenses
