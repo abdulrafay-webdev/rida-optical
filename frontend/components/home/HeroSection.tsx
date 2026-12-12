@@ -13,7 +13,7 @@ export default function HeroSection() {
         playsInline
         preload="metadata"
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-contain z-0 pointer-events-none"
       >
         <source src="/videos/rida-optical-hero.mp4" type="video/mp4" />
       </video>
