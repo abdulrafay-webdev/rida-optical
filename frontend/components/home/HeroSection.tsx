@@ -4,7 +4,7 @@ import { ArrowRight, Sparkles, ShieldCheck, Eye } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <section className="relative bg-gradient-to-br from-brand-surface via-white to-blue-50/60 overflow-hidden border-b border-gray-100">
+    <section className="w-full h-[70vh] relative overflow-hidden bg-gradient-to-br from-brand-surface via-white to-blue-50/60 border-b border-gray-100 flex items-center">
       {/* Background Video */}
       <video
         autoPlay
@@ -13,7 +13,7 @@ export default function HeroSection() {
         playsInline
         preload="metadata"
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-contain z-0 pointer-events-none"
+        className="w-full h-full object-cover absolute inset-0 z-0 pointer-events-none"
       >
         <source src="/videos/rida-optical-hero.mp4" type="video/mp4" />
       </video>
@@ -21,7 +21,7 @@ export default function HeroSection() {
       {/* Subtle readability overlay */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/70 to-white/55 z-0 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/70 to-white/55 z-[1] pointer-events-none"
       />
 
       {/* Decorative background optical blur shapes */}
