@@ -17,9 +17,27 @@ export default function PromoBanner() {
   return (
     <section className="py-12 bg-white">
       <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl bg-gradient-to-r from-brand-navy via-blue-900 to-brand-primary text-white p-8 sm:p-12 overflow-hidden shadow-xl">
+        <div className="relative w-full rounded-3xl bg-gradient-to-r from-brand-navy via-blue-900 to-brand-primary text-white p-8 sm:p-12 overflow-hidden shadow-xl">
+          {/* Background Video */}
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            src="/videos/rida-optical-hero.mp4"
+            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+          />
+
+          {/* Dark readability overlay */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-brand-navy/65 z-0 pointer-events-none"
+          />
+
           {/* Decorative blur */}
-          <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none z-0" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4 text-center lg:text-left">

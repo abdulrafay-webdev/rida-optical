@@ -28,27 +28,8 @@ function TikTokIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-gray-900 text-gray-300 pt-16 pb-8 border-t border-gray-800">
-      {/* Background Video */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-contain z-0 pointer-events-none"
-      >
-        <source src="/videos/rida-optical-hero.mp4" type="video/mp4" />
-      </video>
-
-      {/* Dark readability overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gray-900/75 z-0 pointer-events-none"
-      />
-
-      <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <footer className="bg-gray-900 text-gray-300 pt-16 pb-8 border-t border-gray-800">
+      <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Col 1: Brand & Contact Info */}
           <div className="space-y-4">

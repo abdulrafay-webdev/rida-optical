@@ -54,14 +54,14 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Frame Image Container */}
       <Link
         href={`/product/${product.slug}`}
-        className="relative block w-full aspect-4/3 min-h-[120px] sm:min-h-[220px] bg-gray-50 overflow-hidden cursor-pointer"
+        className="relative w-full aspect-square bg-gray-50 overflow-hidden flex items-center justify-center cursor-pointer"
       >
         <Image
-          src={getOptimizedImageUrl(displayImage, { width: 450, height: 350 })}
+          src={getOptimizedImageUrl(displayImage, { width: 600 })}
           alt={product.title}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-contain p-2.5 sm:p-4 group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain object-center p-3 group-hover:scale-105 transition-transform duration-300"
         />
       </Link>
 
