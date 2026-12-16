@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/types";
 import { formatPricePKR } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/imagekit";
-import { Glasses, Sparkles } from "lucide-react";
+import { Minus, Plus, RotateCcw, Sparkles } from "lucide-react";
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 2.5;
+const ZOOM_STEP = 0.5;
+const FALLBACK_IMAGE = "/images/placeholder-frame.svg";
 
 interface ProductCardProps {
   product: Product;
@@ -15,6 +20,17 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const [selectedVariationIndex, setSelectedVariationIndex] = useState<number>(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [erroredSrc, setErroredSrc] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<number>(MIN_ZOOM);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const imageBoxRef = useRef<HTMLDivElement>(null);
+  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number }>({
+    x: 0,
+    y: 0,
+    panX: 0,
+    panY: 0,
+  });
 
   const currentVariation = product.variations?.[selectedVariationIndex];
   
@@ -26,6 +42,82 @@ export default function ProductCard({ product }: ProductCardProps) {
     product.primary_image?.url ||
     product.primary_image?.relative_path;
 
+  const optimizedSrc = getOptimizedImageUrl(displayImage, { width: 600 });
+  const activeImageSrc = erroredSrc === optimizedSrc ? FALLBACK_IMAGE : optimizedSrc;
+
+  const resetZoom = () => {
+    setZoom(MIN_ZOOM);
+    setPan({ x: 0, y: 0 });
+    setIsDragging(false);
+  };
+
+  const clampPan = (nextX: number, nextY: number, scale: number) => {
+    const box = imageBoxRef.current;
+    if (!box || scale <= 1) return { x: 0, y: 0 };
+    const maxX = ((scale - 1) * box.clientWidth) / 2;
+    const maxY = ((scale - 1) * box.clientHeight) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nextX)),
+      y: Math.max(-maxY, Math.min(maxY, nextY)),
+    };
+  };
+
+  const handleZoomIn = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setZoom((prev) => {
+      const next = Math.min(MAX_ZOOM, Number((prev + ZOOM_STEP).toFixed(1)));
+      setPan((p) => clampPan(p.x, p.y, next));
+      return next;
+    });
+  };
+
+  const handleZoomOut = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setZoom((prev) => {
+      const next = Math.max(MIN_ZOOM, Number((prev - ZOOM_STEP).toFixed(1)));
+      if (next <= MIN_ZOOM) {
+        setPan({ x: 0, y: 0 });
+      } else {
+        setPan((p) => clampPan(p.x, p.y, next));
+      }
+      return next;
+    });
+  };
+
+  const handleResetZoom = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resetZoom();
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom <= MIN_ZOOM) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDragging(true);
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      panX: pan.x,
+      panY: pan.y,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || zoom <= MIN_ZOOM) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    setPan(clampPan(dragStartRef.current.panX + dx, dragStartRef.current.panY + dy, zoom));
+  };
+
+  const handlePointerUpOrCancel = () => {
+    if (isDragging) {
+      setIsDragging(false);
+    }
+  };
+
   const currentPrice = currentVariation?.price_pkr ?? product.base_price_pkr;
   const regularPrice = currentVariation?.regular_price_pkr ?? product.regular_price_pkr;
   const hasDiscount = regularPrice && regularPrice > currentPrice;
@@ -34,7 +126,10 @@ export default function ProductCard({ product }: ProductCardProps) {
     <div
       className="group relative bg-white rounded-xl border border-gray-200/80 hover:border-brand-primary/50 hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        resetZoom();
+      }}
     >
       {/* Discount / Category Badge */}
       <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 items-start">
@@ -52,18 +147,86 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Frame Image Container */}
-      <Link
-        href={`/product/${product.slug}`}
-        className="relative w-full aspect-[4/3] overflow-hidden rounded-t-xl bg-gray-50 flex items-center justify-center cursor-pointer"
+      <div
+        ref={imageBoxRef}
+        onMouseLeave={resetZoom}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        className={`relative w-full aspect-[4/3] overflow-hidden rounded-t-xl bg-slate-50 p-2.5 sm:p-3 flex items-center justify-center ${
+          zoom > MIN_ZOOM
+            ? isDragging
+              ? "cursor-grabbing select-none touch-none"
+              : "cursor-grab select-none touch-none"
+            : "cursor-pointer"
+        }`}
       >
-        <Image
-          src={getOptimizedImageUrl(displayImage, { width: 600 })}
-          alt={product.title}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-        />
-      </Link>
+        <Link
+          href={`/product/${product.slug}`}
+          onClick={(e) => {
+            if (zoom > MIN_ZOOM) {
+              e.preventDefault();
+            }
+          }}
+          aria-label={product.title}
+          className="relative w-full h-full block"
+        >
+          <Image
+            src={activeImageSrc}
+            alt={product.title}
+            fill
+            draggable={false}
+            onError={() => setErroredSrc(optimizedSrc)}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            }}
+            className={`w-full h-full object-contain object-center origin-center ${
+              isDragging ? "transition-none" : "transition-transform duration-200"
+            }`}
+          />
+        </Link>
+
+        {/* Compact Zoom Controls */}
+        <div
+          className="absolute bottom-2 right-2 z-20 flex items-center gap-1 rounded-lg bg-white/90 backdrop-blur-xs border border-gray-200/90 p-0.5 shadow-sm"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          {zoom > MIN_ZOOM && (
+            <button
+              type="button"
+              onClick={handleResetZoom}
+              title="Reset zoom"
+              aria-label="Reset zoom"
+              className="h-6 px-1.5 rounded text-[10px] font-bold text-gray-700 hover:bg-gray-100 hover:text-brand-primary flex items-center gap-0.5 transition-colors"
+            >
+              <RotateCcw className="w-2.5 h-2.5" />
+              <span>1x</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleZoomOut}
+            disabled={zoom <= MIN_ZOOM}
+            title="Zoom out"
+            aria-label="Zoom out"
+            className="w-6 h-6 rounded flex items-center justify-center text-gray-700 hover:bg-gray-100 hover:text-brand-primary disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          >
+            <Minus className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            onClick={handleZoomIn}
+            disabled={zoom >= MAX_ZOOM}
+            title="Zoom in"
+            aria-label="Zoom in"
+            className="w-6 h-6 rounded flex items-center justify-center text-gray-700 hover:bg-gray-100 hover:text-brand-primary disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
 
       {/* Content */}
       <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between">
