@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/common/SafeImage";
 import {
   Star,
   Youtube,
@@ -181,8 +181,9 @@ export default function ReviewGalleryClient() {
                   onClick={() => setSelectedReview(rev)}
                   className="relative w-full h-72 sm:h-80 bg-gray-100 overflow-hidden cursor-pointer flex items-center justify-center"
                 >
-                  <Image
+                  <SafeImage
                     src={rev.image_url}
+                    fallbackSrc="/images/placeholder-frame.svg"
                     alt={`${rev.customer_name} review screenshot`}
                     fill
                     className="object-contain sm:object-cover group-hover:scale-105 transition-transform duration-300"
@@ -354,8 +355,9 @@ export default function ReviewGalleryClient() {
 
             {/* Modal Image Display */}
             <div className="relative w-full flex-1 min-h-[350px] max-h-[60vh] bg-neutral-900 flex items-center justify-center p-2">
-              <Image
+              <SafeImage
                 src={selectedReview.image_url}
+                fallbackSrc="/images/placeholder-frame.svg"
                 alt={`${selectedReview.customer_name} review screenshot`}
                 fill
                 className="object-contain"

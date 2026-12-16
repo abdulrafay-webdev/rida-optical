@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ProductVariation } from "@/types";
+import { getSoberSwatchColor } from "@/lib/utils";
 import { Check } from "lucide-react";
 
 interface ColorSwatchPickerProps {
@@ -38,7 +39,7 @@ export default function ColorSwatchPicker({
       <div className="flex flex-wrap gap-2.5">
         {variations.map((v, idx) => {
           const isSelected = selectedIndex === idx;
-          const hex = v.color.hex_code || "#333333";
+          const hex = getSoberSwatchColor(v.color.name, v.color.hex_code);
 
           return (
             <button
@@ -47,16 +48,16 @@ export default function ColorSwatchPicker({
               onClick={() => onSelect(idx)}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                 isSelected
-                  ? "border-brand-primary bg-brand-primary/5 text-brand-primary ring-2 ring-brand-primary/20 shadow-xs"
+                  ? "border-neutral-800 bg-neutral-50 text-neutral-900 ring-1 ring-offset-1 ring-neutral-800 shadow-xs"
                   : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
               }`}
             >
               <span
-                className="w-3.5 h-3.5 rounded-full border border-gray-300 shrink-0"
+                className="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0"
                 style={{ backgroundColor: hex }}
               />
               <span>{v.color.name}</span>
-              {isSelected && <Check className="w-3.5 h-3.5 text-brand-primary" />}
+              {isSelected && <Check className="w-3.5 h-3.5 text-neutral-800" />}
             </button>
           );
         })}

@@ -6,6 +6,7 @@ import { Tag, Check, Copy, ArrowRight, Sparkles } from "lucide-react";
 
 export default function PromoBanner() {
   const [copied, setCopied] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const coupon = "OFF10";
 
   const handleCopy = () => {
@@ -19,16 +20,20 @@ export default function PromoBanner() {
       <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative w-full rounded-3xl bg-gradient-to-r from-brand-navy via-blue-900 to-brand-primary text-white p-8 sm:p-12 overflow-hidden shadow-xl">
           {/* Background Video */}
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-            src="/videos/rida-optical-hero.mp4"
-            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
-          />
+          {!videoFailed && (
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              poster="/images/for men and women.jpeg"
+              aria-hidden="true"
+              src="/videos/rida-optical-hero.mp4"
+              onError={() => setVideoFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+            />
+          )}
 
           {/* Dark readability overlay */}
           <div

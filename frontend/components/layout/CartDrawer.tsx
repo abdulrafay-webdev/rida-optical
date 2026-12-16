@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import SafeImage from "@/components/common/SafeImage";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, MessageCircle } from "lucide-react";
 import { useCartStore } from "@/lib/store";
-import { formatPricePKR, generateWhatsAppOrderMessage } from "@/lib/utils";
+import { formatPricePKR, generateWhatsAppOrderMessage, getSoberSwatchColor } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/imagekit";
 
 export default function CartDrawer() {
@@ -116,8 +116,9 @@ export default function CartDrawer() {
                   <div key={item.id} className="py-4 flex gap-4">
                     {/* Thumbnail */}
                     <div className="w-20 h-20 relative rounded-lg bg-gray-50 border border-gray-200 overflow-hidden shrink-0">
-                      <Image
+                      <SafeImage
                         src={imageUrl}
+                        fallbackSrc="/images/placeholder-frame.svg"
                         alt={item.product.title}
                         fill
                         className="object-contain p-1"
@@ -144,10 +145,15 @@ export default function CartDrawer() {
                         {item.selectedVariation && (
                           <div className="flex items-center gap-1.5 mt-1 text-[11px] text-gray-600">
                             <span>Color:</span>
-                            {item.selectedVariation.color.hex_code && (
+                            {item.selectedVariation.color && (
                               <span
-                                className="w-2.5 h-2.5 rounded-full border border-gray-300"
-                                style={{ backgroundColor: item.selectedVariation.color.hex_code }}
+                                className="w-2.5 h-2.5 rounded-full border border-neutral-300"
+                                style={{
+                                  backgroundColor: getSoberSwatchColor(
+                                    item.selectedVariation.color.name,
+                                    item.selectedVariation.color.hex_code
+                                  ),
+                                }}
                               />
                             )}
                             <strong className="text-gray-900">{item.selectedVariation.color.name}</strong>

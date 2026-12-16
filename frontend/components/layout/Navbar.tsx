@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import SafeImage from "@/components/common/SafeImage";
 import { usePathname } from "next/navigation";
 import {
   ShoppingBag,
@@ -61,8 +61,9 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <Image
+              <SafeImage
                 src="/images/rida-optical-logo.jpg"
+                fallbackSrc="/images/logo of rida optical.jpeg"
                 alt="Rida Optical"
                 width={140}
                 height={77}

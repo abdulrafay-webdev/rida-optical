@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import SafeImage from "@/components/common/SafeImage";
 import { useCartStore } from "@/lib/store";
-import { formatPricePKR, generateWhatsAppOrderMessage } from "@/lib/utils";
+import { formatPricePKR, generateWhatsAppOrderMessage, getSoberSwatchColor } from "@/lib/utils";
 import { getOptimizedImageUrl } from "@/lib/imagekit";
 import { validateCoupon } from "@/lib/api";
 import {
@@ -144,8 +144,9 @@ export default function CartPageClient() {
                 <div key={item.id} className="p-5 sm:p-6 flex flex-col sm:flex-row gap-5">
                   {/* Thumbnail */}
                   <div className="relative w-24 h-24 rounded-xl bg-gray-50 border border-gray-200 overflow-hidden shrink-0 mx-auto sm:mx-0">
-                    <Image
+                    <SafeImage
                       src={imageUrl}
+                      fallbackSrc="/images/placeholder-frame.svg"
                       alt={item.product.title}
                       fill
                       className="object-contain p-2"
@@ -167,11 +168,14 @@ export default function CartPageClient() {
                           {item.selectedVariation && (
                             <div className="flex items-center gap-2 mt-1 text-xs text-gray-600">
                               <span>Color:</span>
-                              {item.selectedVariation.color.hex_code && (
+                              {item.selectedVariation.color && (
                                 <span
-                                  className="w-3 h-3 rounded-full border border-gray-300"
+                                  className="w-3 h-3 rounded-full border border-neutral-300"
                                   style={{
-                                    backgroundColor: item.selectedVariation.color.hex_code,
+                                    backgroundColor: getSoberSwatchColor(
+                                      item.selectedVariation.color.name,
+                                      item.selectedVariation.color.hex_code
+                                    ),
                                   }}
                                 />
                               )}

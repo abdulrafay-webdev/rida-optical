@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import SafeImage from "@/components/common/SafeImage";
 import {
   MapPin,
   Phone,
@@ -34,8 +34,9 @@ export default function Footer() {
           {/* Col 1: Brand & Contact Info */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-2 group bg-white rounded-xl px-3 py-1.5 w-fit">
-              <Image
+              <SafeImage
                 src="/images/rida-optical-logo.jpg"
+                fallbackSrc="/images/logo of rida optical.jpeg"
                 alt="Rida Optical"
                 width={130}
                 height={71}
