@@ -140,7 +140,7 @@ export default function ProductGallery({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
-        className={`relative w-full aspect-[4/3] min-h-[300px] sm:min-h-[420px] bg-neutral-50 rounded-2xl border border-gray-200/80 overflow-hidden flex items-center justify-center shadow-xs select-none ${
+        className={`relative w-full aspect-[4/3] bg-neutral-50 rounded-2xl border border-gray-200/80 overflow-hidden flex items-center justify-center shadow-xs select-none ${
           zoom > MIN_ZOOM
             ? isDragging
               ? "cursor-grabbing touch-none"
@@ -164,7 +164,7 @@ export default function ProductGallery({
             priority
             draggable={false}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="w-full h-full object-contain object-center p-4 sm:p-6 pointer-events-none"
+            className="w-full h-full object-cover object-center pointer-events-none"
           />
         </div>
 
@@ -231,19 +231,19 @@ export default function ProductGallery({
                   setSelectedImage(img);
                   resetZoom();
                 }}
-                className={`relative w-20 h-20 rounded-xl bg-neutral-50 border-2 overflow-hidden shrink-0 transition-all ${
+                className={`relative w-24 aspect-[4/3] rounded-xl bg-neutral-50 border-2 overflow-hidden shrink-0 transition-all ${
                   isSelected
                     ? "border-neutral-800 ring-1 ring-neutral-800/20 scale-105"
                     : "border-gray-200 hover:border-gray-300 opacity-75 hover:opacity-100"
                 }`}
               >
                 <SafeImage
-                  src={getOptimizedImageUrl(img.url, { width: 160 })}
+                  src={getOptimizedImageUrl(img.url, { width: 200 })}
                   fallbackSrc="/images/placeholder-frame.svg"
                   alt={img.alt_text || `${title} angle ${idx + 1}`}
                   fill
-                  sizes="80px"
-                  className="w-full h-full object-contain object-center p-1.5"
+                  sizes="96px"
+                  className="w-full h-full object-cover object-center"
                 />
               </button>
             );
