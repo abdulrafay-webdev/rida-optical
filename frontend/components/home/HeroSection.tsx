@@ -83,7 +83,7 @@ export default function HeroSection() {
 
   return (
     <section
-      className="relative w-full h-[420px] sm:h-[480px] lg:h-[540px] overflow-hidden bg-brand-navy group"
+      className="relative w-full h-[460px] sm:h-[580px] lg:h-[78vh] max-h-[820px] min-h-[420px] overflow-hidden bg-brand-navy group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Featured optical collections slider"
@@ -98,15 +98,23 @@ export default function HeroSection() {
               isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
           >
-            {/* Background Carousel Image */}
+            {/* Blurred Ambient Background Layer (fills wide screens cleanly) */}
+            <img
+              src={slide.imageUrl}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-center blur-2xl scale-110 opacity-45"
+            />
+
+            {/* Main Foreground Image (100% fully visible, never cropped) */}
             <img
               src={slide.imageUrl}
               alt={slide.imageAlt}
-              className="w-full h-full object-cover object-center scale-[1.02]"
+              className="relative z-[1] w-full h-full object-contain object-center sm:object-right lg:pr-16"
             />
 
-            {/* Blue Gradient Overlay (keeps client blue theme) */}
-            <div className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClass}`} />
+            {/* Blue Gradient Overlay (keeps client blue theme & text readability) */}
+            <div className={`absolute inset-0 z-[2] bg-gradient-to-r ${slide.overlayClass}`} />
 
             {/* Slide Content */}
             <div className="relative z-10 h-full max-w-container mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
