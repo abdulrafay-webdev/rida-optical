@@ -4,38 +4,29 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import SafeImage from "@/components/common/SafeImage";
-
-const CAROUSEL_CATEGORIES = [
-  {
-    title: "Men",
-    subtitle: "Classic & Designer Frames",
-    href: "/category/mens-eye-glasses",
-    image: "/images/for mens coollection.jpeg",
-    alt: "Men optical eyewear collection",
-  },
-  {
-    title: "Kids",
-    subtitle: "Durable & Lightweight Fits",
-    href: "/category/kids-eye-glasses",
-    image: "/images/kids collection.jpeg",
-    alt: "Kids optical eyewear collection",
-  },
-  {
-    title: "Females",
-    subtitle: "Elegant & Trending Styles",
-    href: "/category/womens-eye-glasses",
-    image: "/images/women collection.jpeg",
-    alt: "Females optical eyewear collection",
-  },
-] as const;
+import {
+  DEFAULT_SITE_SETTINGS,
+  loadSiteSettings,
+  EditableCarouselCategory,
+} from "@/lib/siteSettings";
 
 export default function CategoryCarousel() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [categories, setCategories] = useState<EditableCarouselCategory[]>(
+    DEFAULT_SITE_SETTINGS.carouselCategories
+  );
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
+  useEffect(() => {
+    const loaded = loadSiteSettings();
+    if (loaded.carouselCategories.length > 0) {
+      setCategories(loaded.carouselCategories);
+    }
+  }, []);
+
   const navigateToIndex = (nextIndex: number) => {
-    const total = CAROUSEL_CATEGORIES.length;
+    const total = categories.length;
     const targetIndex = (nextIndex + total) % total;
     setActiveIndex(targetIndex);
 
@@ -54,7 +45,7 @@ export default function CategoryCarousel() {
     if (isPaused) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => {
-        const next = (prev + 1) % CAROUSEL_CATEGORIES.length;
+        const next = (prev + 1) % categories.length;
         const container = scrollContainerRef.current;
         const card = container?.children[next] as HTMLElement | undefined;
         if (container && card && container.scrollWidth > container.clientWidth + 4) {
@@ -68,7 +59,7 @@ export default function CategoryCarousel() {
     }, 4500);
 
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, categories.length]);
 
   const handleScrollSync = () => {
     const container = scrollContainerRef.current;
@@ -130,7 +121,7 @@ export default function CategoryCarousel() {
           onScroll={handleScrollSync}
           className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2"
         >
-          {CAROUSEL_CATEGORIES.map((category, idx) => {
+          {categories.map((category, idx) => {
             const isActive = idx === activeIndex;
             return (
               <Link
@@ -174,7 +165,7 @@ export default function CategoryCarousel() {
 
         {/* Slide Indicators */}
         <div className="mt-4 flex items-center justify-center gap-2">
-          {CAROUSEL_CATEGORIES.map((category, idx) => (
+          {categories.map((category, idx) => (
             <button
               key={category.title}
               type="button"

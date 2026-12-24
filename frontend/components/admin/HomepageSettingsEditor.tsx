@@ -63,6 +63,42 @@ export default function HomepageSettingsEditor() {
     }));
   };
 
+  const updateCarouselItem = (
+    index: number,
+    field: keyof SiteSettings["carouselCategories"][number],
+    value: string
+  ) => {
+    setSettings((prev) => {
+      const next = [...prev.carouselCategories];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, carouselCategories: next };
+    });
+  };
+
+  const addCarouselItem = () => {
+    setSettings((prev) => ({
+      ...prev,
+      carouselCategories: [
+        ...prev.carouselCategories,
+        {
+          title: "New Collection",
+          subtitle: "Featured Eyewear",
+          href: "/store",
+          image: "/images/for mens coollection.jpeg",
+          alt: "Eyewear collection",
+        },
+      ],
+    }));
+  };
+
+  const removeCarouselItem = (index: number) => {
+    if (settings.carouselCategories.length <= 1) return;
+    setSettings((prev) => ({
+      ...prev,
+      carouselCategories: prev.carouselCategories.filter((_, idx) => idx !== index),
+    }));
+  };
+
   const updateFaq = (index: number, field: "q" | "a", value: string) => {
     setSettings((prev) => {
       const next = [...prev.faqs];
@@ -188,6 +224,92 @@ export default function HomepageSettingsEditor() {
                   onClick={() => removeSlide(idx)}
                   disabled={settings.heroSlides.length <= 1}
                   title="Remove slide"
+                  className="p-2 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Carousel Section */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-brand-primary" />
+            <h3 className="text-sm font-extrabold text-gray-900">
+              Category Carousel Cards ({settings.carouselCategories.length})
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={addCarouselItem}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary text-xs font-bold transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Card</span>
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {settings.carouselCategories.map((item, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-xl bg-slate-50 border border-gray-200/80 items-start"
+            >
+              <div className="md:col-span-3">
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  className="w-full h-24 object-cover rounded-lg border border-gray-200 bg-white"
+                />
+              </div>
+              <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Title</label>
+                  <input
+                    type="text"
+                    value={item.title}
+                    onChange={(e) => updateCarouselItem(idx, "title", e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Subtitle</label>
+                  <input
+                    type="text"
+                    value={item.subtitle}
+                    onChange={(e) => updateCarouselItem(idx, "subtitle", e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Link URL</label>
+                  <input
+                    type="text"
+                    value={item.href}
+                    onChange={(e) => updateCarouselItem(idx, "href", e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Image URL or /images/... path</label>
+                  <input
+                    type="text"
+                    value={item.image}
+                    onChange={(e) => updateCarouselItem(idx, "image", e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+              </div>
+              <div className="md:col-span-1 flex md:justify-end">
+                <button
+                  type="button"
+                  onClick={() => removeCarouselItem(idx)}
+                  disabled={settings.carouselCategories.length <= 1}
+                  title="Remove card"
                   className="p-2 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />

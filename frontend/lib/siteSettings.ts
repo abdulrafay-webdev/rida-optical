@@ -6,6 +6,14 @@ export interface EditableHeroSlide {
   imageAlt: string;
 }
 
+export interface EditableCarouselCategory {
+  title: string;
+  subtitle: string;
+  href: string;
+  image: string;
+  alt: string;
+}
+
 export interface EditableFaqItem {
   q: string;
   a: string;
@@ -13,6 +21,7 @@ export interface EditableFaqItem {
 
 export interface SiteSettings {
   heroSlides: EditableHeroSlide[];
+  carouselCategories: EditableCarouselCategory[];
   promoBanner: {
     title: string;
     subtitle: string;
@@ -54,6 +63,29 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       ctaHref: "/category/kids-eye-glasses",
       imageUrl: "/images/kids collection.jpeg",
       imageAlt: "Kids optical eyewear collection",
+    },
+  ],
+  carouselCategories: [
+    {
+      title: "Men",
+      subtitle: "Classic & Designer Frames",
+      href: "/category/mens-eye-glasses",
+      image: "/images/for mens coollection.jpeg",
+      alt: "Men optical eyewear collection",
+    },
+    {
+      title: "Kids",
+      subtitle: "Durable & Lightweight Fits",
+      href: "/category/kids-eye-glasses",
+      image: "/images/kids collection.jpeg",
+      alt: "Kids optical eyewear collection",
+    },
+    {
+      title: "Females",
+      subtitle: "Elegant & Trending Styles",
+      href: "/category/womens-eye-glasses",
+      image: "/images/women collection.jpeg",
+      alt: "Females optical eyewear collection",
     },
   ],
   promoBanner: {
@@ -108,6 +140,10 @@ export function loadSiteSettings(): SiteSettings {
         Array.isArray(parsed.heroSlides) && parsed.heroSlides.length > 0
           ? parsed.heroSlides
           : DEFAULT_SITE_SETTINGS.heroSlides,
+      carouselCategories:
+        Array.isArray(parsed.carouselCategories) && parsed.carouselCategories.length > 0
+          ? parsed.carouselCategories
+          : DEFAULT_SITE_SETTINGS.carouselCategories,
       promoBanner: {
         ...DEFAULT_SITE_SETTINGS.promoBanner,
         ...(parsed.promoBanner || {}),
