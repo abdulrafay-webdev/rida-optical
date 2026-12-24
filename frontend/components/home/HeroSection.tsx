@@ -1,110 +1,192 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles, ShieldCheck, Eye } from "lucide-react";
-import SafeImage from "@/components/common/SafeImage";
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+
+interface HeroSlide {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  imageUrl: string;
+  imageAlt: string;
+  overlayClass: string;
+}
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "mens-collection",
+    eyebrow: "Rida Optical • Men's Collection",
+    title: "Classic & Designer Frames for Men",
+    subtitle:
+      "Premium spectacle frames paired with custom-crafted prescription lenses, blue-cut protection, and nationwide COD delivery.",
+    ctaLabel: "Shop Men",
+    ctaHref: "/category/mens-eye-glasses",
+    secondaryLabel: "Explore All",
+    secondaryHref: "/store",
+    imageUrl: "/images/for mens coollection.jpeg",
+    imageAlt: "Men optical eyewear collection",
+    overlayClass: "from-brand-navy/90 via-brand-navy/60 to-brand-primary/20",
+  },
+  {
+    id: "womens-collection",
+    eyebrow: "Rida Optical • Women's Collection",
+    title: "Elegant & Trending Styles for Women",
+    subtitle:
+      "Refined acetate, metal, and rimless frames designed for everyday comfort, style, and crystal-clear prescription vision.",
+    ctaLabel: "Shop Women",
+    ctaHref: "/category/womens-eye-glasses",
+    secondaryLabel: "View Catalog",
+    secondaryHref: "/store",
+    imageUrl: "/images/women collection.jpeg",
+    imageAlt: "Women optical eyewear collection",
+    overlayClass: "from-[#0c2340]/90 via-brand-navy/60 to-brand-primary/20",
+  },
+  {
+    id: "kids-collection",
+    eyebrow: "Rida Optical • Kids Collection",
+    title: "Durable & Lightweight Fits for Kids",
+    subtitle:
+      "Flexible, impact-resistant eyewear crafted for active kids with anti-glare and blue-cut screen protection lenses.",
+    ctaLabel: "Shop Kids",
+    ctaHref: "/category/kids-eye-glasses",
+    secondaryLabel: "View Offers",
+    secondaryHref: "/category/transition-glass",
+    imageUrl: "/images/kids collection.jpeg",
+    imageAlt: "Kids optical eyewear collection",
+    overlayClass: "from-brand-navy/90 via-[#005a94]/60 to-brand-primary/20",
+  },
+];
 
 export default function HeroSection() {
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const nextSlide = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  }, []);
+
+  const prevSlide = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(nextSlide, 5000);
+    return () => clearInterval(timer);
+  }, [isPaused, nextSlide]);
 
   return (
-    <section className="w-full min-h-[70vh] lg:h-[70vh] relative overflow-hidden bg-gradient-to-br from-brand-surface via-white to-blue-50/60 border-b border-gray-100 flex items-center">
-      {/* Background Video with static poster & error fallback */}
-      {!videoFailed ? (
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster="/images/for men and women.jpeg"
-          aria-hidden="true"
-          onError={() => setVideoFailed(true)}
-          className="w-full h-full object-cover absolute inset-0 z-0 pointer-events-none"
-        >
-          <source
-            src="/videos/rida-optical-hero.mp4"
-            type="video/mp4"
-            onError={() => setVideoFailed(true)}
-          />
-        </video>
-      ) : (
-        <SafeImage
-          src="/images/for men and women.jpeg"
-          fallbackSrc="/images/placeholder-frame.svg"
-          alt=""
-          fill
-          priority
-          aria-hidden="true"
-          sizes="100vw"
-          className="w-full h-full object-cover object-center absolute inset-0 z-0 pointer-events-none"
-        />
-      )}
+    <section
+      className="relative w-full h-[420px] sm:h-[480px] lg:h-[540px] overflow-hidden bg-brand-navy group"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      aria-label="Featured optical collections slider"
+    >
+      {/* Slides */}
+      {HERO_SLIDES.map((slide, idx) => {
+        const isActive = idx === activeIndex;
+        return (
+          <div
+            key={slide.id}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+              isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+            }`}
+          >
+            {/* Background Carousel Image */}
+            <img
+              src={slide.imageUrl}
+              alt={slide.imageAlt}
+              className="w-full h-full object-cover object-center scale-[1.02]"
+            />
 
-      {/* Subtle readability overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/75 to-white/60 z-[1] pointer-events-none"
-      />
+            {/* Blue Gradient Overlay (keeps client blue theme) */}
+            <div className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClass}`} />
 
-      {/* Decorative background optical blur shapes */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-sky/20 rounded-full blur-3xl pointer-events-none z-0" />
-      <div className="absolute -bottom-10 left-10 w-72 h-72 bg-brand-primary/10 rounded-full blur-2xl pointer-events-none z-0" />
+            {/* Slide Content */}
+            <div className="relative z-10 h-full max-w-container mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+              <div className="max-w-xl space-y-4 sm:space-y-5 text-white">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs text-brand-sky text-[11px] font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+                  <span>{slide.eyebrow}</span>
+                </div>
 
-      <div className="w-full max-w-container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-8 relative z-10">
-        <div className="max-w-2xl mx-auto lg:mx-0">
-          {/* Text Content */}
-          <div className="space-y-4 sm:space-y-5 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-primary/10 border border-brand-primary/20 text-brand-primary text-xs font-bold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>UpTo 10% Off On All Products</span>
-            </div>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.15] text-white">
+                  {slide.title}
+                </h1>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-black text-black tracking-tight leading-[1.12]">
-              Discover the <span className="text-brand-primary">Perfect Frame</span> for Every Face!
-            </h1>
+                <p className="text-sm sm:text-base text-blue-50/90 leading-relaxed max-w-lg">
+                  {slide.subtitle}
+                </p>
 
-            <p className="text-sm sm:text-base lg:text-lg text-brand-body/80 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Premium designer spectacle frames paired with custom-crafted optical prescription lenses,
-              blue-cut screen protection, and fast transition technology. Delivered nationwide in Pakistan.
-            </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href={slide.ctaHref}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-brand-primary hover:bg-brand-hover text-white font-bold text-xs sm:text-sm uppercase tracking-wide transition-all shadow-lg hover:shadow-xl"
+                  >
+                    <span>{slide.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 sm:gap-4 pt-1">
-              <Link
-                href="/store"
-                className="w-full sm:w-auto sm:min-w-[170px] px-7 py-3.5 rounded-xl bg-brand-primary hover:bg-brand-hover text-white font-bold text-sm transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 group"
-              >
-                <span>Find More</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                href="/category/eye-glasses"
-                className="w-full sm:w-auto sm:min-w-[170px] px-7 py-3.5 rounded-xl bg-white/80 border-2 border-brand-primary text-brand-primary hover:bg-brand-primary/10 font-bold text-sm transition-colors flex items-center justify-center shadow-xs"
-              >
-                <span>Shop Now</span>
-              </Link>
-            </div>
-
-            {/* Quick trust bullet points */}
-            <div className="pt-4 border-t border-gray-200/80 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-gray-600">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-brand-primary" />
-                <span>100% Optical Grade Lenses</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-brand-primary" />
-                <span>Free Prescription Fitting</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-brand-primary">PKR 349</span>
-                <span>Nationwide COD Delivery</span>
+                  <Link
+                    href={slide.secondaryHref}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-md bg-white/10 hover:bg-white/20 border border-white/40 text-white font-bold text-xs sm:text-sm uppercase tracking-wide transition-all backdrop-blur-xs"
+                  >
+                    <span>{slide.secondaryLabel}</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        );
+      })}
+
+      {/* Prev / Next Arrows (visible on hover) */}
+      <button
+        onClick={prevSlide}
+        aria-label="Previous slide"
+        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-brand-primary text-white border border-white/25 backdrop-blur-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </button>
+
+      <button
+        onClick={nextSlide}
+        aria-label="Next slide"
+        className="hidden sm:flex absolute right-12 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/15 hover:bg-brand-primary text-white border border-white/25 backdrop-blur-xs items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+      >
+        <ChevronRight className="w-5 h-5" />
+      </button>
+
+      {/* Right-Edge Vertical Pagination Dots (ShopPoint style) */}
+      <div className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2.5">
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <button
+              key={slide.id}
+              onClick={() => setActiveIndex(idx)}
+              aria-label={`Go to slide ${idx + 1}: ${slide.title}`}
+              className={`rounded-full transition-all duration-300 ${
+                isActive
+                  ? "w-2.5 h-7 bg-white shadow-md"
+                  : "w-2.5 h-2.5 bg-white/45 hover:bg-white/80"
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      {/* Bottom Slide Counter Strip */}
+      <div className="absolute bottom-4 left-4 sm:left-6 z-20 flex items-center gap-2 text-[11px] font-bold text-white/80 bg-black/25 backdrop-blur-xs px-3 py-1 rounded-full">
+        <span>0{activeIndex + 1}</span>
+        <span className="w-4 h-px bg-white/40" />
+        <span>0{HERO_SLIDES.length}</span>
       </div>
     </section>
   );
