@@ -3,50 +3,27 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-interface HeroSlide {
-  id: string;
-  title: string;
-  ctaHref: string;
-  imageUrl: string;
-  imageAlt: string;
-}
-
-const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: "mens-collection",
-    title: "Men's Collection",
-    ctaHref: "/category/mens-eye-glasses",
-    imageUrl: "/images/for mens coollection.jpeg",
-    imageAlt: "Men optical eyewear collection",
-  },
-  {
-    id: "womens-collection",
-    title: "Women's Collection",
-    ctaHref: "/category/womens-eye-glasses",
-    imageUrl: "/images/women collection.jpeg",
-    imageAlt: "Women optical eyewear collection",
-  },
-  {
-    id: "kids-collection",
-    title: "Kids Collection",
-    ctaHref: "/category/kids-eye-glasses",
-    imageUrl: "/images/kids collection.jpeg",
-    imageAlt: "Kids optical eyewear collection",
-  },
-];
+import { DEFAULT_SITE_SETTINGS, loadSiteSettings, EditableHeroSlide } from "@/lib/siteSettings";
 
 export default function HeroSection() {
+  const [slides, setSlides] = useState<EditableHeroSlide[]>(DEFAULT_SITE_SETTINGS.heroSlides);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const nextSlide = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  useEffect(() => {
+    const loaded = loadSiteSettings();
+    if (loaded.heroSlides.length > 0) {
+      setSlides(loaded.heroSlides);
+    }
   }, []);
 
+  const nextSlide = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % slides.length);
+  }, [slides.length]);
+
   const prevSlide = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  }, []);
+    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  }, [slides.length]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -54,7 +31,7 @@ export default function HeroSection() {
     return () => clearInterval(timer);
   }, [isPaused, nextSlide]);
 
-  const activeSlide = HERO_SLIDES[activeIndex];
+  const activeSlide = slides[activeIndex] || slides[0];
 
   return (
     <section
@@ -93,7 +70,7 @@ export default function HeroSection() {
 
       {/* Right-Edge Vertical Pagination Dots (ShopPoint style) */}
       <div className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2.5">
-        {HERO_SLIDES.map((slide, idx) => {
+        {slides.map((slide, idx) => {
           const isActive = idx === activeIndex;
           return (
             <button

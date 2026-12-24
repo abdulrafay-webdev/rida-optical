@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { Lato } from "next/font/google";
 import "./globals.css";
-import AnnouncementBar from "@/components/layout/AnnouncementBar";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
-import FloatingReviewButton from "@/components/layout/FloatingReviewButton";
-import CartDrawer from "@/components/layout/CartDrawer";
+import StorefrontShell from "@/components/layout/StorefrontShell";
 
 const lato = Lato({
   subsets: ["latin"],
@@ -47,13 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={lato.variable}>
       <body className="min-h-screen flex flex-col font-sans text-brand-body bg-white antialiased">
-        <AnnouncementBar />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <FloatingWhatsApp />
-        <FloatingReviewButton />
-        <CartDrawer />
+        <StorefrontShell>{children}</StorefrontShell>
       </body>
     </html>
   );
