@@ -61,16 +61,17 @@ export default function HeroSection() {
         autoPlay
         muted
         playsInline
+        preload="auto"
         onEnded={nextSlide}
-        className="w-full h-auto block"
+        className="w-full h-auto min-h-[220px] sm:min-h-[360px] block bg-black"
       />
 
-      {/* Prev / Next Arrows (visible on hover) */}
+      {/* Prev / Next Arrows */}
       <button
         type="button"
         onClick={prevSlide}
         aria-label="Previous video"
-        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-navy/60 hover:bg-brand-primary text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md"
+        className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-navy/70 hover:bg-brand-primary text-white items-center justify-center opacity-80 hover:opacity-100 transition-all shadow-md"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
@@ -79,7 +80,7 @@ export default function HeroSection() {
         type="button"
         onClick={nextSlide}
         aria-label="Next video"
-        className="hidden sm:flex absolute right-12 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-navy/60 hover:bg-brand-primary text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md"
+        className="hidden sm:flex absolute right-12 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-navy/70 hover:bg-brand-primary text-white items-center justify-center opacity-80 hover:opacity-100 transition-all shadow-md"
       >
         <ChevronRight className="w-5 h-5" />
       </button>
