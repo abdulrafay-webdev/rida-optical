@@ -54,6 +54,7 @@ import {
   FolderTree,
   Star,
   LayoutDashboard,
+  Menu,
 } from "lucide-react";
 import HomepageSettingsEditor from "@/components/admin/HomepageSettingsEditor";
 
@@ -64,6 +65,7 @@ export default function AdminDashboardPage() {
 
   // Active Tab: "orders" | "products" | "categories" | "reviews" | "homepage"
   const [activeTab, setActiveTab] = useState<"orders" | "products" | "categories" | "reviews" | "homepage">("orders");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Orders State
   const [stats, setStats] = useState<ApiAdminStats | null>(null);
@@ -645,7 +647,17 @@ export default function AdminDashboardPage() {
       {/* Top Navbar */}
       <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            {/* Mobile Sidebar Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open admin menu"
+              className="md:hidden p-2 rounded-lg bg-slate-800 hover:bg-brand-primary text-white transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
             <div className="flex items-center gap-3">
               <div className="bg-white rounded-xl px-2 py-1 flex items-center justify-center">
                 <Image
@@ -763,55 +775,141 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
-
-        {/* Mobile Sub-Navbar */}
-        <div className="md:hidden flex border-t border-slate-800 px-4 py-2 gap-2 bg-slate-950 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`flex-1 py-1.5 px-2 whitespace-nowrap text-center text-xs font-bold rounded-lg ${
-              activeTab === "orders" ? "bg-brand-primary text-white" : "text-slate-400"
-            }`}
-          >
-            Orders ({orders.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("products")}
-            className={`flex-1 py-1.5 px-2 whitespace-nowrap text-center text-xs font-bold rounded-lg ${
-              activeTab === "products" ? "bg-brand-primary text-white" : "text-slate-400"
-            }`}
-          >
-            Products ({products.length || 17})
-          </button>
-          <button
-            onClick={() => setActiveTab("categories")}
-            className={`flex-1 py-1.5 px-2 whitespace-nowrap text-center text-xs font-bold rounded-lg ${
-              activeTab === "categories" ? "bg-brand-primary text-white" : "text-slate-400"
-            }`}
-          >
-            Categories ({categories.length || 27})
-          </button>
-          <button
-            onClick={() => setActiveTab("reviews")}
-            className={`flex-1 py-1.5 px-2 whitespace-nowrap text-center text-xs font-bold rounded-lg ${
-              activeTab === "reviews" ? "bg-brand-primary text-white" : "text-slate-400"
-            }`}
-          >
-            Reviews ({reviews.length || 3})
-          </button>
-          <button
-            onClick={() => setActiveTab("homepage")}
-            className={`flex-1 py-1.5 px-2 whitespace-nowrap text-center text-xs font-bold rounded-lg ${
-              activeTab === "homepage" ? "bg-brand-primary text-white" : "text-slate-400"
-            }`}
-          >
-            Homepage
-          </button>
-        </div>
       </header>
+
+      {/* Mobile Slide-Out Sidebar (White base + Blue theme text) */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside className="relative z-10 w-72 max-w-[82vw] h-full bg-white text-brand-navy shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-blue-100">
+              <div className="flex items-center gap-2.5">
+                <Image
+                  src="/images/rida-optical-logo.jpg"
+                  alt="Rida Optical"
+                  width={60}
+                  height={32}
+                  className="h-7 w-auto object-contain"
+                />
+                <div>
+                  <p className="text-sm font-black text-brand-navy uppercase leading-none">
+                    Rida Optical
+                  </p>
+                  <span className="text-[10px] font-semibold text-brand-primary">
+                    Admin Panel
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(false)}
+                aria-label="Close admin menu"
+                className="p-1.5 rounded-lg text-brand-navy hover:bg-blue-50"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+              {[
+                {
+                  id: "orders" as const,
+                  label: "Orders Management",
+                  count: stats?.total_orders ?? orders.length,
+                  icon: Package,
+                },
+                {
+                  id: "products" as const,
+                  label: "Products Catalog",
+                  count: products.length || 17,
+                  icon: Glasses,
+                },
+                {
+                  id: "categories" as const,
+                  label: "Categories",
+                  count: categories.length || 27,
+                  icon: Layers,
+                },
+                {
+                  id: "reviews" as const,
+                  label: "Reviews & Photos",
+                  count: reviews.length || 3,
+                  icon: MessageCircle,
+                },
+                {
+                  id: "homepage" as const,
+                  label: "Homepage Editor",
+                  count: null,
+                  icon: LayoutDashboard,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors ${
+                      isActive
+                        ? "bg-brand-primary text-white shadow-xs"
+                        : "text-brand-navy hover:bg-brand-primary/10 hover:text-brand-primary"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.count !== null && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : "bg-brand-primary/10 text-brand-primary"
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="p-4 border-t border-blue-100 space-y-2">
+              <p className="text-[11px] font-medium text-brand-primary truncate px-1">
+                {adminUser?.email || "ridaoptical@gmail.com"}
+              </p>
+              <Link
+                href="/"
+                target="_blank"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-brand-primary/30 text-brand-primary hover:bg-brand-primary/5 text-xs font-bold"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>View Store</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
-        {activeTab === "homepage" && <HomepageSettingsEditor />}
+        {activeTab === "homepage" && <HomepageSettingsEditor token={token} />}
 
         {/* =================================================================== */}
         {/* TAB 1: ORDERS MANAGEMENT                                            */}

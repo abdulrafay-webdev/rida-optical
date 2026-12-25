@@ -9,8 +9,9 @@ import {
   SiteSettings,
 } from "@/lib/siteSettings";
 import { Plus, Trash2, Save, RotateCcw, Image as ImageIcon, CheckCircle } from "lucide-react";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
-export default function HomepageSettingsEditor() {
+export default function HomepageSettingsEditor({ token }: { token: string | null }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
@@ -156,7 +157,7 @@ export default function HomepageSettingsEditor() {
                 <img
                   src={item.image}
                   alt={item.alt}
-                  className="w-full h-24 object-cover rounded-lg border border-gray-200 bg-white"
+                  className="w-full aspect-square max-w-[140px] object-contain rounded-lg border border-gray-200 bg-white"
                 />
               </div>
               <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -178,7 +179,7 @@ export default function HomepageSettingsEditor() {
                     className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
                   />
                 </div>
-                <div>
+                <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-gray-600 mb-1">Link URL</label>
                   <input
                     type="text"
@@ -187,13 +188,13 @@ export default function HomepageSettingsEditor() {
                     className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Image URL or /images/... path</label>
-                  <input
-                    type="text"
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-gray-600 mb-1.5">Collection Image</label>
+                  <ImageUploadButton
+                    token={token}
                     value={item.image}
-                    onChange={(e) => updateCarouselItem(idx, "image", e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
+                    folder="/rida-optical/carousel"
+                    onChange={(url) => updateCarouselItem(idx, "image", url)}
                   />
                 </div>
               </div>
@@ -295,17 +296,17 @@ export default function HomepageSettingsEditor() {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-gray-600 mb-1">Image URL</label>
-            <input
-              type="text"
+            <label className="block text-[11px] font-bold text-gray-600 mb-1.5">Section Image</label>
+            <ImageUploadButton
+              token={token}
               value={settings.aboutSection.imageUrl}
-              onChange={(e) =>
+              folder="/rida-optical/about"
+              onChange={(url) =>
                 setSettings((prev) => ({
                   ...prev,
-                  aboutSection: { ...prev.aboutSection, imageUrl: e.target.value },
+                  aboutSection: { ...prev.aboutSection, imageUrl: url },
                 }))
               }
-              className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
             />
           </div>
           <div className="sm:col-span-2">

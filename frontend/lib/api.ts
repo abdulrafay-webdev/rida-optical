@@ -543,3 +543,30 @@ export async function deleteAdminReview(token: string, reviewId: number) {
   }
   return res.json();
 }
+
+export async function uploadAdminImage(
+  token: string,
+  file: File,
+  folder: string = "/rida-optical"
+): Promise<{ success: boolean; url: string; file_id?: string; name?: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/v1/admin/media/upload?folder=${encodeURIComponent(folder)}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    }
+  );
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Image upload failed (${res.status})`);
+  }
+
+  return res.json();
+}

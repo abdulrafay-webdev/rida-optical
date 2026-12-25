@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     admin_orders,
     admin_products,
     reviews,
+    media,
 )
 
 api_router = APIRouter()
@@ -26,5 +27,6 @@ api_router.include_router(coupons.router, prefix="/coupons", tags=["Promotions &
 api_router.include_router(reviews.router, prefix="/reviews", tags=["Reviews & Testimonials"])
 api_router.include_router(admin_orders.router, prefix="/admin", tags=["Admin Orders"])
 api_router.include_router(admin_products.router, prefix="/admin/products", tags=["Admin Products"])
+api_router.include_router(media.router, prefix="/admin/media", tags=["Admin Media Upload"])
 
 
