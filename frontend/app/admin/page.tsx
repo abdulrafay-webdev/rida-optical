@@ -57,6 +57,7 @@ import {
   Menu,
 } from "lucide-react";
 import HomepageSettingsEditor from "@/components/admin/HomepageSettingsEditor";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -1792,51 +1793,18 @@ export default function AdminDashboardPage() {
               {/* Section 2: Media & Image */}
               <div className="space-y-3">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-1.5">
-                  2. Primary Product Image (ImageKit CDN or URL)
+                  2. Primary Product Image
                 </h4>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Image URL
-                  </label>
-                  <input
-                    type="url"
-                    value={productForm.primary_image_url}
-                    onChange={(e) =>
-                      setProductForm({ ...productForm, primary_image_url: e.target.value })
-                    }
-                    placeholder="https://ik.imagekit.io/ridaoptical/..."
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-primary font-mono"
-                  />
-                  <div className="flex gap-2 mt-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProductForm({
-                          ...productForm,
-                          primary_image_url:
-                            "https://ik.imagekit.io/ridaoptical/tr:w-600/sample-glasses-1.jpg",
-                        })
-                      }
-                      className="text-[10px] px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    >
-                      Use Sample Glass 1
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setProductForm({
-                          ...productForm,
-                          primary_image_url:
-                            "https://ik.imagekit.io/ridaoptical/tr:w-600/sample-glasses-2.jpg",
-                        })
-                      }
-                      className="text-[10px] px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    >
-                      Use Sample Glass 2
-                    </button>
-                  </div>
-                </div>
+                <ImageUploadButton
+                  token={token}
+                  value={productForm.primary_image_url}
+                  folder="/rida-optical/products"
+                  label="Choose Product Image"
+                  onChange={(url) =>
+                    setProductForm({ ...productForm, primary_image_url: url })
+                  }
+                />
               </div>
 
               {/* Section 3: Color Variations */}
@@ -2137,29 +2105,15 @@ export default function AdminDashboardPage() {
                   2. Primary Product Image (ImageKit CDN or URL)
                 </h4>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Image URL
-                  </label>
-                  <input
-                    type="url"
-                    value={editProductForm.primary_image_url}
-                    onChange={(e) =>
-                      setEditProductForm({ ...editProductForm, primary_image_url: e.target.value })
-                    }
-                    placeholder="https://ik.imagekit.io/ridaoptical/..."
-                    className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-primary font-mono"
-                  />
-                  {editProductForm.primary_image_url && (
-                    <div className="mt-2 w-16 h-16 rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
-                      <img
-                        src={editProductForm.primary_image_url}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
-                </div>
+                <ImageUploadButton
+                  token={token}
+                  value={editProductForm.primary_image_url}
+                  folder="/rida-optical/products"
+                  label="Choose Product Image"
+                  onChange={(url) =>
+                    setEditProductForm({ ...editProductForm, primary_image_url: url })
+                  }
+                />
               </div>
 
               {/* Section 3: Descriptions */}
@@ -2434,65 +2388,18 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Screenshot Image URL *
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Review Screenshot Image *
                 </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://ik.imagekit.io/ridaoptical/..."
+                <ImageUploadButton
+                  token={token}
                   value={reviewForm.image_url}
-                  onChange={(e) =>
-                    setReviewForm({ ...reviewForm, image_url: e.target.value })
+                  folder="/rida-optical/reviews"
+                  label="Choose Screenshot"
+                  onChange={(url) =>
+                    setReviewForm({ ...reviewForm, image_url: url })
                   }
-                  className="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-primary font-mono"
                 />
-
-                {/* Quick Presets */}
-                <div className="mt-2 flex flex-wrap gap-1.5 items-center">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">
-                    Presets:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setReviewForm({
-                        ...reviewForm,
-                        image_url:
-                          "https://ik.imagekit.io/ridaoptical/2026/07/Screenshot_20260723-110035.png",
-                      })
-                    }
-                    className="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded transition-colors"
-                  >
-                    WhatsApp Chat 1
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setReviewForm({
-                        ...reviewForm,
-                        image_url:
-                          "https://ik.imagekit.io/ridaoptical/2026/07/Screenshot_20260723-1831262.jpg",
-                      })
-                    }
-                    className="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded transition-colors"
-                  >
-                    WhatsApp Chat 2
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setReviewForm({
-                        ...reviewForm,
-                        image_url:
-                          "https://ik.imagekit.io/ridaoptical/2026/08/img-20260805-wa00033522339616512041341.jpg",
-                      })
-                    }
-                    className="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded transition-colors"
-                  >
-                    Parcel Unboxing
-                  </button>
-                </div>
               </div>
 
               <div>
