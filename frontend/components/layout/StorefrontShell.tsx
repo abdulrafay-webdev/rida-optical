@@ -2,7 +2,6 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
@@ -25,7 +24,6 @@ export default function StorefrontShell({
   return (
     <>
       <SiteLoader />
-      <AnnouncementBar />
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />

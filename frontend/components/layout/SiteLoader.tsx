@@ -1,42 +1,71 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function SiteLoader() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(true);
-  const [fading, setFading] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFading(true), 600);
-    const hideTimer = setTimeout(() => setVisible(false), 1000);
+    setVisible(true);
+    setOpening(false);
+
+    const openTimer = setTimeout(() => setOpening(true), 550);
+    const hideTimer = setTimeout(() => setVisible(false), 1250);
+
     return () => {
-      clearTimeout(fadeTimer);
+      clearTimeout(openTimer);
       clearTimeout(hideTimer);
     };
-  }, []);
+  }, [pathname]);
 
   if (!visible) return null;
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-center transition-opacity duration-400 ${
-        fading ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
+      className="fixed inset-0 z-[9999] overflow-hidden pointer-events-none"
       aria-label="Loading Rida Optical"
     >
-      <div className="relative flex items-center justify-center">
-        {/* Animated Blue Spinner Ring */}
-        <div className="w-28 h-28 rounded-full border-4 border-brand-sky/40 border-t-brand-primary animate-spin" />
-        {/* Brand Logo */}
+      {/* Left White Curtain */}
+      <div
+        className={`absolute inset-y-0 left-0 w-1/2 bg-white transition-transform duration-700 ease-in-out ${
+          opening ? "-translate-x-full" : "translate-x-0"
+        }`}
+      />
+
+      {/* Right White Curtain */}
+      <div
+        className={`absolute inset-y-0 right-0 w-1/2 bg-white transition-transform duration-700 ease-in-out ${
+          opening ? "translate-x-full" : "translate-x-0"
+        }`}
+      />
+
+      {/* Center Logo with Gentle Zoom In/Out */}
+      <div
+        className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+          opening ? "opacity-0" : "opacity-100"
+        }`}
+      >
         <img
           src="/images/rida-optical-logo.jpg"
           alt="Rida Optical"
-          className="absolute w-16 h-16 object-contain rounded-full bg-white p-1"
+          className="w-36 h-36 sm:w-44 sm:h-44 object-contain animate-[logoZoom_1.1s_ease-in-out_infinite]"
         />
       </div>
-      <p className="mt-4 text-xs font-extrabold tracking-widest uppercase text-brand-navy animate-pulse">
-        Rida Optical
-      </p>
+
+      <style jsx>{`
+        @keyframes logoZoom {
+          0%,
+          100% {
+            transform: scale(0.92);
+          }
+          50% {
+            transform: scale(1.08);
+          }
+        }
+      `}</style>
     </div>
   );
 }
