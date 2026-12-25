@@ -136,11 +136,11 @@ export default function OpticalPrescriptionBuilder({
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-amber-900">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-xs leading-relaxed space-y-1.5">
-              <p>
-                <strong>Important Note:</strong> If your prescription has a high cylinder (above ±2.00) or requires bifocal/progressive lenses, please contact us via WhatsApp for a customized quote.
+              <p className="font-extrabold text-amber-950">
+                Upload Your Prescription Card
               </p>
-              <p className="font-semibold">
-                For single vision glasses, simply follow the steps below
+              <p>
+                Need progressive or bifocal lenses, have a cylinder number above 2.00, or wish to choose your lens quality? Simply tap the WhatsApp button below,
               </p>
               <a
                 href="https://wa.me/923212318001?text=Assalam-o-Alaikum%2C%20I%20need%20a%20quote%20for%20prescription%20lenses."

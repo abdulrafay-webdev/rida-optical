@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import FloatingReviewButton from "@/components/layout/FloatingReviewButton";
 import CartDrawer from "@/components/layout/CartDrawer";
+import SiteLoader from "@/components/layout/SiteLoader";
 
 export default function StorefrontShell({
   children,
@@ -23,6 +24,7 @@ export default function StorefrontShell({
 
   return (
     <>
+      <SiteLoader />
       <AnnouncementBar />
       <Navbar />
       <main className="flex-1">{children}</main>
