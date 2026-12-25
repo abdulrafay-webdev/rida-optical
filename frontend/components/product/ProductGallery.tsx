@@ -140,7 +140,7 @@ export default function ProductGallery({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         onPointerLeave={handlePointerEnd}
-        className={`relative w-full aspect-[4/3] bg-neutral-50 rounded-2xl border border-gray-200/80 overflow-hidden flex items-center justify-center shadow-xs select-none ${
+        className={`relative w-full aspect-square bg-white rounded-2xl border border-gray-200/80 overflow-hidden flex items-center justify-center shadow-xs select-none ${
           zoom > MIN_ZOOM
             ? isDragging
               ? "cursor-grabbing touch-none"
@@ -164,7 +164,7 @@ export default function ProductGallery({
             priority
             draggable={false}
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="w-full h-full object-cover object-center pointer-events-none"
+            className="w-full h-full object-contain object-center pointer-events-none"
           />
         </div>
 

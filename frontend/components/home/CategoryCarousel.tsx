@@ -133,14 +133,14 @@ export default function CategoryCarousel() {
                     : "border-gray-200/80"
                 }`}
               >
-                <div className="relative w-full aspect-[4/5] overflow-hidden">
+                <div className="relative w-full aspect-square overflow-hidden bg-gray-50">
                   <SafeImage
                     src={category.image}
                     fallbackSrc="/images/placeholder-frame.svg"
                     alt={category.alt}
                     fill
                     sizes="(max-width: 640px) 78vw, (max-width: 1024px) 47vw, 33vw"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 

@@ -54,7 +54,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Frame Image Container */}
       <Link
         href={`/product/${product.slug}`}
-        className="relative w-full aspect-[4/3] overflow-hidden rounded-t-xl bg-gray-50 flex items-center justify-center cursor-pointer"
+        className="relative w-full aspect-square overflow-hidden rounded-t-xl bg-white flex items-center justify-center cursor-pointer"
       >
         <SafeImage
           src={getOptimizedImageUrl(displayImage, { width: 600 })}
@@ -62,7 +62,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           alt={product.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain object-center p-2 group-hover:scale-105 transition-transform duration-300"
         />
       </Link>
 
