@@ -570,3 +570,32 @@ export async function uploadAdminImage(
 
   return res.json();
 }
+
+export async function getHomepageSettings(): Promise<Record<string, any>> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/settings/homepage`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to load homepage settings (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function updateHomepageSettings(
+  token: string,
+  payload: Record<string, any>
+): Promise<Record<string, any>> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/settings/homepage`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Failed to save homepage settings (${res.status})`);
+  }
+  return res.json();
+}

@@ -8,27 +8,80 @@ import {
   resetSiteSettings,
   SiteSettings,
 } from "@/lib/siteSettings";
-import { Plus, Trash2, Save, RotateCcw, Image as ImageIcon, CheckCircle } from "lucide-react";
+import { getHomepageSettings, updateHomepageSettings } from "@/lib/api";
+import { Plus, Trash2, Save, RotateCcw, Image as ImageIcon, CheckCircle, Loader2, AlertCircle } from "lucide-react";
 import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
 export default function HomepageSettingsEditor({ token }: { token: string | null }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<{ text: string; isError?: boolean } | null>(null);
 
   useEffect(() => {
     setSettings(loadSiteSettings());
+    getHomepageSettings()
+      .then((remote) => {
+        if (remote && Object.keys(remote).length > 0) {
+          const merged: SiteSettings = {
+            carouselCategories:
+              Array.isArray(remote.carouselCategories) && remote.carouselCategories.length > 0
+                ? remote.carouselCategories
+                : DEFAULT_SITE_SETTINGS.carouselCategories,
+            promoBanner: {
+              ...DEFAULT_SITE_SETTINGS.promoBanner,
+              ...(remote.promoBanner || {}),
+            },
+            aboutSection: {
+              ...DEFAULT_SITE_SETTINGS.aboutSection,
+              ...(remote.aboutSection || {}),
+            },
+            faqs:
+              Array.isArray(remote.faqs) && remote.faqs.length > 0
+                ? remote.faqs
+                : DEFAULT_SITE_SETTINGS.faqs,
+          };
+          setSettings(merged);
+          saveSiteSettings(merged);
+        }
+      })
+      .catch(() => {
+        // Fallback to local cache/defaults if API unreachable
+      });
   }, []);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     saveSiteSettings(settings);
-    setSavedNotice("Homepage settings saved! Open the storefront to preview changes.");
-    setTimeout(() => setSavedNotice(null), 4000);
+    if (!token) {
+      setSavedNotice({ text: "Please log in again to save settings to the database.", isError: true });
+      return;
+    }
+    setSaving(true);
+    setSavedNotice(null);
+    try {
+      await updateHomepageSettings(token, settings);
+      setSavedNotice({ text: "Homepage settings saved! Changes are now live on all devices." });
+    } catch (err: any) {
+      setSavedNotice({
+        text: err?.message || "Failed to save settings to server.",
+        isError: true,
+      });
+    } finally {
+      setSaving(false);
+      setTimeout(() => setSavedNotice(null), 5000);
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     const defaults = resetSiteSettings();
     setSettings(defaults);
-    setSavedNotice("Reset to default Rida Optical homepage settings.");
+    if (token) {
+      try {
+        await updateHomepageSettings(token, defaults);
+      } catch {
+        // Ignore network error on reset fallback
+      }
+    }
+    setSavedNotice({ text: "Reset to default Rida Optical homepage settings." });
     setTimeout(() => setSavedNotice(null), 4000);
   };
 
@@ -112,19 +165,30 @@ export default function HomepageSettingsEditor({ token }: { token: string | null
           </button>
           <button
             type="button"
+            disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-hover text-white text-xs font-bold transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-primary hover:bg-brand-hover text-white text-xs font-bold transition-colors shadow-xs disabled:opacity-60"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            <span>{saving ? "Saving..." : "Save Changes"}</span>
           </button>
         </div>
       </div>
 
       {savedNotice && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-xs font-semibold">
-          <CheckCircle className="w-4 h-4 shrink-0" />
-          <span>{savedNotice}</span>
+        <div
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg border text-xs font-semibold ${
+            savedNotice.isError
+              ? "bg-red-50 border-red-200 text-red-800"
+              : "bg-green-50 border-green-200 text-green-800"
+          }`}
+        >
+          {savedNotice.isError ? (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          ) : (
+            <CheckCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{savedNotice.text}</span>
         </div>
       )}
 

@@ -9,6 +9,7 @@ import {
   loadSiteSettings,
   EditableCarouselCategory,
 } from "@/lib/siteSettings";
+import { getHomepageSettings } from "@/lib/api";
 
 export default function CategoryCarousel() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -23,6 +24,15 @@ export default function CategoryCarousel() {
     if (loaded.carouselCategories.length > 0) {
       setCategories(loaded.carouselCategories);
     }
+    getHomepageSettings()
+      .then((remote) => {
+        if (Array.isArray(remote?.carouselCategories) && remote.carouselCategories.length > 0) {
+          setCategories(remote.carouselCategories);
+        }
+      })
+      .catch(() => {
+        // Keep cached/default categories if API is unreachable
+      });
   }, []);
 
   const navigateToIndex = (nextIndex: number) => {

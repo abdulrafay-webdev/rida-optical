@@ -5,6 +5,7 @@ from app.models.optical import LensUsageType, LensCoating
 from app.models.product import Product, ProductVariation
 from app.models.order import Customer, Order, OrderItem
 from app.models.user import User
+from app.models.site_setting import SiteSetting
 
 __all__ = [
     "TimestampedModel",
@@ -20,4 +21,5 @@ __all__ = [
     "Order",
     "OrderItem",
     "User",
+    "SiteSetting",
 ]
