@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Product } from "@/types";
 import { formatPricePKR, getSoberSwatchColor } from "@/lib/utils";
@@ -14,15 +14,38 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [selectedVariationIndex, setSelectedVariationIndex] = useState<number>(0);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [isHovered, setIsHovered] = useState(false);
 
   const currentVariation = product.variations?.[selectedVariationIndex];
-  
-  // Decide which image to show:
-  // If variation is selected, show its image; else fallback to primary_image
+
+  const cardImages = useMemo(() => {
+    const urls: string[] = [];
+    const pushUnique = (u?: string | null) => {
+      if (u && !urls.includes(u)) urls.push(u);
+    };
+    pushUnique(currentVariation?.image?.url);
+    pushUnique(product.primary_image?.url || product.primary_image?.relative_path);
+    product.gallery_images?.forEach((img) => pushUnique(img?.url || img?.relative_path));
+    product.variations?.forEach((v) => pushUnique(v?.image?.url));
+    return urls;
+  }, [currentVariation, product]);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [selectedVariationIndex]);
+
+  useEffect(() => {
+    if (isHovered || cardImages.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % cardImages.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isHovered, cardImages.length]);
+
   const displayImage =
+    cardImages[activeImageIndex] ||
     currentVariation?.image?.url ||
-    (isHovered && product.gallery_images?.[0]?.url) ||
     product.primary_image?.url ||
     product.primary_image?.relative_path;
 
