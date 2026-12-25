@@ -1,11 +1,3 @@
-export interface EditableHeroSlide {
-  id: string;
-  title: string;
-  ctaHref: string;
-  imageUrl: string;
-  imageAlt: string;
-}
-
 export interface EditableCarouselCategory {
   title: string;
   subtitle: string;
@@ -20,7 +12,6 @@ export interface EditableFaqItem {
 }
 
 export interface SiteSettings {
-  heroSlides: EditableHeroSlide[];
   carouselCategories: EditableCarouselCategory[];
   promoBanner: {
     title: string;
@@ -42,29 +33,6 @@ export interface SiteSettings {
 export const SITE_SETTINGS_STORAGE_KEY = "rida_optical_site_settings";
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  heroSlides: [
-    {
-      id: "mens-collection",
-      title: "Men's Collection",
-      ctaHref: "/category/mens-eye-glasses",
-      imageUrl: "/images/for mens coollection.jpeg",
-      imageAlt: "Men optical eyewear collection",
-    },
-    {
-      id: "womens-collection",
-      title: "Women's Collection",
-      ctaHref: "/category/womens-eye-glasses",
-      imageUrl: "/images/women collection.jpeg",
-      imageAlt: "Women optical eyewear collection",
-    },
-    {
-      id: "kids-collection",
-      title: "Kids Collection",
-      ctaHref: "/category/kids-eye-glasses",
-      imageUrl: "/images/kids collection.jpeg",
-      imageAlt: "Kids optical eyewear collection",
-    },
-  ],
   carouselCategories: [
     {
       title: "Men",
@@ -136,10 +104,6 @@ export function loadSiteSettings(): SiteSettings {
     if (!raw) return DEFAULT_SITE_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<SiteSettings>;
     return {
-      heroSlides:
-        Array.isArray(parsed.heroSlides) && parsed.heroSlides.length > 0
-          ? parsed.heroSlides
-          : DEFAULT_SITE_SETTINGS.heroSlides,
       carouselCategories:
         Array.isArray(parsed.carouselCategories) && parsed.carouselCategories.length > 0
           ? parsed.carouselCategories

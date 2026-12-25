@@ -31,38 +31,6 @@ export default function HomepageSettingsEditor() {
     setTimeout(() => setSavedNotice(null), 4000);
   };
 
-  const updateSlide = (index: number, field: keyof SiteSettings["heroSlides"][number], value: string) => {
-    setSettings((prev) => {
-      const next = [...prev.heroSlides];
-      next[index] = { ...next[index], [field]: value };
-      return { ...prev, heroSlides: next };
-    });
-  };
-
-  const addSlide = () => {
-    setSettings((prev) => ({
-      ...prev,
-      heroSlides: [
-        ...prev.heroSlides,
-        {
-          id: `slide-${Date.now()}`,
-          title: "New Slide",
-          ctaHref: "/store",
-          imageUrl: "/images/for mens coollection.jpeg",
-          imageAlt: "Rida Optical banner",
-        },
-      ],
-    }));
-  };
-
-  const removeSlide = (index: number) => {
-    if (settings.heroSlides.length <= 1) return;
-    setSettings((prev) => ({
-      ...prev,
-      heroSlides: prev.heroSlides.filter((_, idx) => idx !== index),
-    }));
-  };
-
   const updateCarouselItem = (
     index: number,
     field: keyof SiteSettings["carouselCategories"][number],
@@ -129,7 +97,7 @@ export default function HomepageSettingsEditor() {
         <div>
           <h2 className="text-lg font-extrabold text-gray-900">Homepage & Storefront Editor</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Customize hero slider banners, promo banner, about section, and FAQs. Changes apply immediately in this browser.
+            Customize category carousel cards, promo banner, about section, and FAQs. Changes apply immediately in this browser.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -158,81 +126,6 @@ export default function HomepageSettingsEditor() {
           <span>{savedNotice}</span>
         </div>
       )}
-
-      {/* Hero Slider Section */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ImageIcon className="w-4 h-4 text-brand-primary" />
-            <h3 className="text-sm font-extrabold text-gray-900">Hero Slider Images ({settings.heroSlides.length})</h3>
-          </div>
-          <button
-            type="button"
-            onClick={addSlide}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary text-xs font-bold transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Slide</span>
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4">
-          {settings.heroSlides.map((slide, idx) => (
-            <div
-              key={slide.id}
-              className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-xl bg-slate-50 border border-gray-200/80 items-start"
-            >
-              <div className="md:col-span-3">
-                <img
-                  src={slide.imageUrl}
-                  alt={slide.imageAlt}
-                  className="w-full h-24 object-cover rounded-lg border border-gray-200 bg-white"
-                />
-              </div>
-              <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Title</label>
-                  <input
-                    type="text"
-                    value={slide.title}
-                    onChange={(e) => updateSlide(idx, "title", e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Link URL</label>
-                  <input
-                    type="text"
-                    value={slide.ctaHref}
-                    onChange={(e) => updateSlide(idx, "ctaHref", e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-gray-600 mb-1">Image URL or /images/... path</label>
-                  <input
-                    type="text"
-                    value={slide.imageUrl}
-                    onChange={(e) => updateSlide(idx, "imageUrl", e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary"
-                  />
-                </div>
-              </div>
-              <div className="md:col-span-1 flex md:justify-end">
-                <button
-                  type="button"
-                  onClick={() => removeSlide(idx)}
-                  disabled={settings.heroSlides.length <= 1}
-                  title="Remove slide"
-                  className="p-2 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30 transition-colors"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Category Carousel Section */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
