@@ -55,8 +55,10 @@ import {
   Star,
   LayoutDashboard,
   Menu,
+  BookOpen,
 } from "lucide-react";
 import HomepageSettingsEditor from "@/components/admin/HomepageSettingsEditor";
+import BlogManager from "@/components/admin/BlogManager";
 import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
 export default function AdminDashboardPage() {
@@ -64,8 +66,8 @@ export default function AdminDashboardPage() {
   const [token, setToken] = useState<string | null>(null);
   const [adminUser, setAdminUser] = useState<any>(null);
 
-  // Active Tab: "orders" | "products" | "categories" | "reviews" | "homepage"
-  const [activeTab, setActiveTab] = useState<"orders" | "products" | "categories" | "reviews" | "homepage">("orders");
+  // Active Tab: "orders" | "products" | "categories" | "reviews" | "homepage" | "blogs"
+  const [activeTab, setActiveTab] = useState<"orders" | "products" | "categories" | "reviews" | "homepage" | "blogs">("orders");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Orders State
@@ -752,6 +754,18 @@ export default function AdminDashboardPage() {
                 <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Homepage</span>
               </button>
+
+              <button
+                onClick={() => setActiveTab("blogs")}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                  activeTab === "blogs"
+                    ? "bg-brand-primary text-white shadow-xs"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Blogs</span>
+              </button>
             </div>
           </div>
 
@@ -846,6 +860,12 @@ export default function AdminDashboardPage() {
                   count: null,
                   icon: LayoutDashboard,
                 },
+                {
+                  id: "blogs" as const,
+                  label: "Blogs",
+                  count: null,
+                  icon: BookOpen,
+                },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -911,6 +931,7 @@ export default function AdminDashboardPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
         {activeTab === "homepage" && <HomepageSettingsEditor token={token} />}
+        {activeTab === "blogs" && <BlogManager token={token} />}
 
         {/* =================================================================== */}
         {/* TAB 1: ORDERS MANAGEMENT                                            */}

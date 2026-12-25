@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { label: "Screen Glasses", href: "/category/screen-glass" },
   { label: "Transition Glasses", href: "/category/transition-glass" },
   { label: "Reviews", href: "/review-gallery" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  OpticalSelection,
-  LensUsageOption,
-  LensCoatingOption,
-  PrescriptionDetails,
-} from "@/types";
-import { LENS_USAGE_OPTIONS, LENS_COATING_OPTIONS } from "@/lib/data";
-import { formatPricePKR } from "@/lib/utils";
-import { Check, Upload, Sparkles, Eye, Shield } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { OpticalSelection } from "@/types";
+import { Upload, Eye, AlertTriangle, X, MessageCircle } from "lucide-react";
 
 interface OpticalPrescriptionBuilderProps {
   selection: OpticalSelection;
@@ -20,8 +13,9 @@ export default function OpticalPrescriptionBuilder({
   selection,
   onChange,
 }: OpticalPrescriptionBuilderProps) {
-  const [activeTab, setActiveTab] = useState<string>("all");
+  const [previewUrl, setPreviewUrl] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleTypeChange = (type: "frame_only" | "prescription") => {
     if (type === "frame_only") {
@@ -30,294 +24,206 @@ export default function OpticalPrescriptionBuilder({
         totalOpticalSurcharge: 0,
       });
     } else {
-      // Default to Single Vision and Clear Standard if not selected
-      const defaultUsage = selection.usage || LENS_USAGE_OPTIONS[0];
-      const defaultCoating = selection.coating || LENS_COATING_OPTIONS[0];
       onChange({
         type: "prescription",
-        usage: defaultUsage,
-        coating: defaultCoating,
         prescriptionDetails: selection.prescriptionDetails || {},
-        totalOpticalSurcharge: defaultCoating.price_pkr,
+        totalOpticalSurcharge: 0,
       });
     }
-  };
-
-  const handleUsageChange = (usage: LensUsageOption) => {
-    const surcharge = selection.coating?.price_pkr || 0;
-    onChange({
-      ...selection,
-      usage,
-      totalOpticalSurcharge: surcharge + usage.price_pkr,
-    });
-  };
-
-  const handleCoatingChange = (coating: LensCoatingOption) => {
-    const usageSurcharge = selection.usage?.price_pkr || 0;
-    onChange({
-      ...selection,
-      coating,
-      totalOpticalSurcharge: coating.price_pkr + usageSurcharge,
-    });
   };
 
   const handlePrescriptionTextChange = (text: string) => {
     onChange({
       ...selection,
+      type: "prescription",
       prescriptionDetails: {
         ...selection.prescriptionDetails,
         prescriptionText: text,
       },
+      totalOpticalSurcharge: 0,
     });
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
+    if (!file) return;
+    setFileName(file.name);
+    const localPreview = URL.createObjectURL(file);
+    setPreviewUrl(localPreview);
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
       onChange({
         ...selection,
+        type: "prescription",
         prescriptionDetails: {
           ...selection.prescriptionDetails,
           prescriptionFileName: file.name,
+          prescriptionFileUrl:
+            typeof reader.result === "string" ? reader.result : undefined,
         },
+        totalOpticalSurcharge: 0,
       });
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
-  // Filter coatings by category tab
-  const filteredCoatings =
-    activeTab === "all"
-      ? LENS_COATING_OPTIONS
-      : LENS_COATING_OPTIONS.filter((c) => c.category === activeTab);
+  const handleRemoveFile = () => {
+    setFileName("");
+    setPreviewUrl("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onChange({
+      ...selection,
+      prescriptionDetails: {
+        ...selection.prescriptionDetails,
+        prescriptionFileName: undefined,
+        prescriptionFileUrl: undefined,
+      },
+    });
+  };
 
   return (
-    <div className="space-y-6 pt-4 border-t border-gray-200">
-      {/* Step 1: Type Selection */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-            <span className="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] flex items-center justify-center font-bold">
-              1
-            </span>
-            <span>Select Optical Option:</span>
-          </label>
-        </div>
-
+    <div className="space-y-4">
+      {/* Frame Only vs Prescription Lenses Toggle */}
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+          Select Lens Option
+        </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => handleTypeChange("prescription")}
-            className={`p-3.5 rounded-xl border text-left transition-all relative ${
-              selection.type === "prescription"
-                ? "border-brand-primary bg-brand-primary/5 ring-2 ring-brand-primary/20 shadow-xs"
-                : "border-gray-200 bg-white hover:border-gray-300"
+            onClick={() => handleTypeChange("frame_only")}
+            className={`p-3.5 rounded-xl border-2 text-left transition-all ${
+              selection.type === "frame_only"
+                ? "border-brand-primary bg-brand-primary/5 shadow-xs"
+                : "border-gray-200 hover:border-gray-300 bg-white"
             }`}
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="block text-xs font-bold text-gray-900">
-                  Prescription Lenses
-                </span>
-                <span className="block text-[11px] text-gray-500 mt-0.5">
-                  Single vision, bifocal or progressive fitted to your prescription
-                </span>
-              </div>
-              {selection.type === "prescription" && (
-                <Check className="w-4 h-4 text-brand-primary shrink-0" />
-              )}
-            </div>
+            <span className="block text-sm font-bold text-gray-900">
+              Frame Only
+            </span>
+            <span className="block text-xs text-gray-500 mt-0.5">
+              Without prescription lenses
+            </span>
           </button>
 
           <button
             type="button"
-            onClick={() => handleTypeChange("frame_only")}
-            className={`p-3.5 rounded-xl border text-left transition-all relative ${
-              selection.type === "frame_only"
-                ? "border-brand-primary bg-brand-primary/5 ring-2 ring-brand-primary/20 shadow-xs"
-                : "border-gray-200 bg-white hover:border-gray-300"
+            onClick={() => handleTypeChange("prescription")}
+            className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-start gap-2.5 ${
+              selection.type === "prescription"
+                ? "border-brand-primary bg-brand-primary/5 shadow-xs"
+                : "border-gray-200 hover:border-gray-300 bg-white"
             }`}
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="block text-xs font-bold text-gray-900">
-                  Frame Only (No Lenses)
-                </span>
-                <span className="block text-[11px] text-gray-500 mt-0.5">
-                  Shipped with dummy factory lenses (+Rs. 0)
-                </span>
-              </div>
-              {selection.type === "frame_only" && (
-                <Check className="w-4 h-4 text-brand-primary shrink-0" />
-              )}
+            <Eye className="w-4 h-4 text-brand-primary shrink-0 mt-0.5" />
+            <div>
+              <span className="block text-sm font-bold text-gray-900">
+                Prescription Lenses
+              </span>
+              <span className="block text-xs text-gray-500 mt-0.5">
+                Add your eye number (optional)
+              </span>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Steps 2-4: Only visible if Prescription Lenses selected */}
+      {/* Prescription Section */}
       {selection.type === "prescription" && (
-        <div className="space-y-6 animate-in fade-in-50 duration-200">
-          {/* Step 2: Vision Usage Type */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] flex items-center justify-center font-bold">
-                2
-              </span>
-              <span>Vision Usage:</span>
-            </label>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {LENS_USAGE_OPTIONS.map((u) => {
-                const isSelected = selection.usage?.id === u.id;
-                return (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => handleUsageChange(u)}
-                    className={`p-3 rounded-lg border text-left transition-all ${
-                      isSelected
-                        ? "border-brand-primary bg-blue-50/50 text-brand-primary font-semibold ring-1 ring-brand-primary"
-                        : "border-gray-200 bg-white text-gray-800 hover:border-gray-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span>{u.label}</span>
-                      <span className="text-[11px] text-gray-500">
-                        {u.price_pkr > 0 ? `+${formatPricePKR(u.price_pkr)}` : "+Rs. 0"}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+        <div className="space-y-4 pt-1">
+          {/* Important Note */}
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-amber-900">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <div className="text-xs leading-relaxed space-y-1.5">
+              <p>
+                <strong>Important Note:</strong> If your prescription has a high cylinder (above ±2.00) or requires bifocal/progressive lenses, please contact us via WhatsApp for a customized quote.
+              </p>
+              <p className="font-semibold">
+                For single vision glasses, simply follow the steps below
+              </p>
+              <a
+                href="https://wa.me/923212318001?text=Assalam-o-Alaikum%2C%20I%20need%20a%20quote%20for%20prescription%20lenses."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-green-700 hover:text-green-800 font-bold underline underline-offset-2 pt-0.5"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp: +92 321 2318001</span>
+              </a>
             </div>
           </div>
 
-          {/* Step 3: Lens Coating & Treatment */}
-          <div className="space-y-3">
+          {/* Step 1: Optional Prescription Image Upload */}
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] flex items-center justify-center font-bold">
-                  3
-                </span>
-                <span>Lens Coating & Feature:</span>
+              <label className="text-xs font-bold text-gray-800">
+                Upload Prescription Image{" "}
+                <span className="text-gray-400 font-normal">(Optional)</span>
               </label>
-
-              {selection.coating && (
-                <span className="text-xs font-bold text-brand-primary">
-                  +{formatPricePKR(selection.coating.price_pkr)}
-                </span>
-              )}
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 text-xs scrollbar-none">
-              {[
-                { label: "All", id: "all" },
-                { label: "Clear", id: "clear" },
-                { label: "Blue-Cut Screen", id: "screen" },
-                { label: "Transition (Photochromic)", id: "transition" },
-                { label: "Drive Digital", id: "drive" },
-                { label: "Tinted Sun", id: "tinted" },
-                { label: "Unbreakable", id: "unbreakable" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1 rounded-full whitespace-nowrap text-[11px] font-semibold transition-colors ${
-                    activeTab === tab.id
-                      ? "bg-brand-primary text-white"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
 
-            {/* Coating Options List */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1">
-              {filteredCoatings.map((c) => {
-                const isSelected = selection.coating?.id === c.id;
-                return (
+            {previewUrl ? (
+              <div className="flex items-center gap-3 bg-white p-2.5 rounded-lg border border-gray-200">
+                <img
+                  src={previewUrl}
+                  alt="Prescription preview"
+                  className="w-16 h-16 rounded-lg object-contain bg-gray-50 border border-gray-100 shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-gray-800 truncate">
+                    {fileName}
+                  </p>
                   <button
-                    key={c.id}
                     type="button"
-                    onClick={() => handleCoatingChange(c)}
-                    className={`p-2.5 rounded-lg border text-left transition-all ${
-                      isSelected
-                        ? "border-brand-primary bg-brand-primary/5 text-gray-900 ring-2 ring-brand-primary/20 shadow-xs"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
-                    }`}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="text-[11px] font-semibold text-brand-primary hover:underline mt-0.5"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-gray-900">{c.label}</span>
-                      <span className="text-xs font-black text-brand-primary">
-                        +{formatPricePKR(c.price_pkr)}
-                      </span>
-                    </div>
-                    {c.description && (
-                      <p className="text-[10px] text-gray-500 mt-1 line-clamp-1">
-                        {c.description}
-                      </p>
-                    )}
+                    Change image
                   </button>
-                );
-              })}
-            </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRemoveFile}
+                  aria-label="Remove prescription image"
+                  className="p-1.5 rounded-lg text-red-500 hover:bg-red-50"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full py-3.5 px-4 rounded-xl border-2 border-dashed border-brand-primary/40 hover:border-brand-primary bg-white text-brand-primary text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Choose Prescription Image</span>
+              </button>
+            )}
           </div>
 
-          {/* Step 4: Prescription Details */}
-          <div className="space-y-3">
-            <label className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-brand-primary text-white text-[10px] flex items-center justify-center font-bold">
-                4
-              </span>
-              <span>Prescription Input:</span>
+          {/* Step 2: Optional Prescription Text */}
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2">
+            <label className="block text-xs font-bold text-gray-800">
+              Write Prescription in Text{" "}
+              <span className="text-gray-400 font-normal">(Optional)</span>
             </label>
-
-            <div className="space-y-2">
-              <textarea
-                rows={2}
-                placeholder="Enter SPH / CYL / AXIS for OD & OS (e.g. OD: -1.75, OS: -2.00, PD: 62mm)"
-                value={selection.prescriptionDetails?.prescriptionText || ""}
-                onChange={(e) => handlePrescriptionTextChange(e.target.value)}
-                className="w-full text-xs p-3 rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary"
-              />
-
-              {/* Doctor Slip Upload */}
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-gray-300 hover:border-brand-primary bg-gray-50 hover:bg-gray-100 cursor-pointer text-xs font-medium text-gray-700 transition-colors">
-                  <Upload className="w-4 h-4 text-brand-primary" />
-                  <span>{fileName ? fileName : "Upload Doctor's Slip (.jpg / .png / .pdf)"}</span>
-                  <input
-                    type="file"
-                    accept=".jpg,.jpeg,.png,.webp,.pdf"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                </label>
-                {fileName && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFileName("");
-                      onChange({
-                        ...selection,
-                        prescriptionDetails: {
-                          ...selection.prescriptionDetails,
-                          prescriptionFileName: undefined,
-                        },
-                      });
-                    }}
-                    className="text-xs text-red-500 hover:underline"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            </div>
+            <textarea
+              rows={3}
+              value={selection.prescriptionDetails?.prescriptionText || ""}
+              onChange={(e) => handlePrescriptionTextChange(e.target.value)}
+              placeholder="Example: Right (OD): -1.50, Left (OS): -1.75, PD: 62mm..."
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-brand-primary"
+            />
           </div>
         </div>
       )}

@@ -105,6 +105,7 @@ export interface PrescriptionDetails {
   };
   prescriptionText?: string;
   prescriptionFileName?: string;
+  prescriptionFileUrl?: string;
 }
 
 export interface OpticalSelection {
