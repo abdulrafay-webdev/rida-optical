@@ -2,12 +2,35 @@
 
 import React, { useRef, useState } from "react";
 import { OpticalSelection } from "@/types";
-import { Upload, Eye, AlertTriangle, X, MessageCircle } from "lucide-react";
+import { formatPricePKR } from "@/lib/utils";
+import { Upload, Eye, AlertTriangle, X, MessageCircle, Check } from "lucide-react";
 
 interface OpticalPrescriptionBuilderProps {
   selection: OpticalSelection;
   onChange: (selection: OpticalSelection) => void;
 }
+
+interface LensOptionItem {
+  id: string;
+  label: string;
+  price_pkr: number;
+}
+
+const LENS_OPTIONS: LensOptionItem[] = [
+  { id: "clear-lenses", label: "Clear Lenses", price_pkr: 1000 },
+  { id: "clear-lenses-premium", label: "Clear Lenses (Premium)", price_pkr: 2200 },
+  { id: "screen-clear", label: "Screen Clear", price_pkr: 1500 },
+  { id: "screen-clear-premium", label: "Screen Clear (Premium)", price_pkr: 2500 },
+  { id: "screen-photochromic", label: "Screen Photochromic", price_pkr: 1600 },
+  { id: "screen-photochromic-premium", label: "Screen Photochromic (Premium)", price_pkr: 3500 },
+  { id: "drive-clear", label: "Drive Clear", price_pkr: 1900 },
+  { id: "drive-clear-premium", label: "Drive Clear (Premium)", price_pkr: 2500 },
+  { id: "drive-photochromic", label: "Drive Photochromic", price_pkr: 2500 },
+  { id: "drive-photochromic-premium", label: "Drive Photochromic (Premium)", price_pkr: 3500 },
+  { id: "unbreakable-clear", label: "Unbreakable Clear", price_pkr: 1500 },
+  { id: "unbreakable-screen", label: "Unbreakable Screen", price_pkr: 1600 },
+  { id: "unbreakable-photochromic", label: "Unbreakable Photochromic", price_pkr: 3200 },
+];
 
 export default function OpticalPrescriptionBuilder({
   selection,
@@ -17,6 +40,8 @@ export default function OpticalPrescriptionBuilder({
   const [fileName, setFileName] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const selectedLensId = selection.coating?.id || LENS_OPTIONS[0].id;
+
   const handleTypeChange = (type: "frame_only" | "prescription") => {
     if (type === "frame_only") {
       onChange({
@@ -24,23 +49,58 @@ export default function OpticalPrescriptionBuilder({
         totalOpticalSurcharge: 0,
       });
     } else {
+      const current =
+        LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
+        LENS_OPTIONS[0];
       onChange({
         type: "prescription",
+        coating: {
+          id: current.id,
+          name: current.label,
+          price_pkr: current.price_pkr,
+          description: "",
+          features: [],
+        },
         prescriptionDetails: selection.prescriptionDetails || {},
-        totalOpticalSurcharge: 0,
+        totalOpticalSurcharge: current.price_pkr,
       });
     }
   };
 
-  const handlePrescriptionTextChange = (text: string) => {
+  const handleLensSelect = (option: LensOptionItem) => {
     onChange({
       ...selection,
       type: "prescription",
+      coating: {
+        id: option.id,
+        name: option.label,
+        price_pkr: option.price_pkr,
+        description: "",
+        features: [],
+      },
+      totalOpticalSurcharge: option.price_pkr,
+    });
+  };
+
+  const handlePrescriptionTextChange = (text: string) => {
+    const current =
+      LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
+      LENS_OPTIONS[0];
+    onChange({
+      ...selection,
+      type: "prescription",
+      coating: selection.coating || {
+        id: current.id,
+        name: current.label,
+        price_pkr: current.price_pkr,
+        description: "",
+        features: [],
+      },
       prescriptionDetails: {
         ...selection.prescriptionDetails,
         prescriptionText: text,
       },
-      totalOpticalSurcharge: 0,
+      totalOpticalSurcharge: selection.totalOpticalSurcharge || current.price_pkr,
     });
   };
 
@@ -53,16 +113,26 @@ export default function OpticalPrescriptionBuilder({
 
     const reader = new FileReader();
     reader.onloadend = () => {
+      const current =
+        LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
+        LENS_OPTIONS[0];
       onChange({
         ...selection,
         type: "prescription",
+        coating: selection.coating || {
+          id: current.id,
+          name: current.label,
+          price_pkr: current.price_pkr,
+          description: "",
+          features: [],
+        },
         prescriptionDetails: {
           ...selection.prescriptionDetails,
           prescriptionFileName: file.name,
           prescriptionFileUrl:
             typeof reader.result === "string" ? reader.result : undefined,
         },
-        totalOpticalSurcharge: 0,
+        totalOpticalSurcharge: selection.totalOpticalSurcharge || current.price_pkr,
       });
     };
     reader.readAsDataURL(file);
@@ -122,7 +192,7 @@ export default function OpticalPrescriptionBuilder({
                 Prescription Lenses
               </span>
               <span className="block text-xs text-gray-500 mt-0.5">
-                Add your eye number (optional)
+                Choose lens type & add prescription
               </span>
             </div>
           </button>
@@ -132,7 +202,7 @@ export default function OpticalPrescriptionBuilder({
       {/* Prescription Section */}
       {selection.type === "prescription" && (
         <div className="space-y-4 pt-1">
-          {/* Important Note */}
+          {/* Note */}
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-amber-900">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-xs leading-relaxed space-y-1.5">
@@ -154,14 +224,54 @@ export default function OpticalPrescriptionBuilder({
             </div>
           </div>
 
-          {/* Step 1: Optional Prescription Image Upload */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-gray-800">
-                Upload Prescription Image{" "}
-                <span className="text-gray-400 font-normal">(Optional)</span>
-              </label>
+          {/* Step 1: Select One Lens Option */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700">
+              Select Lens Type (Choose One)
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {LENS_OPTIONS.map((option) => {
+                const isSelected = selectedLensId === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => handleLensSelect(option)}
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border-2 text-left transition-all ${
+                      isSelected
+                        ? "border-brand-primary bg-brand-primary/5 shadow-xs"
+                        : "border-gray-200 hover:border-brand-primary/40 bg-white"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? "border-brand-primary bg-brand-primary text-white"
+                            : "border-gray-300 bg-white"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-2.5 h-2.5" />}
+                      </span>
+                      <span className="text-xs font-bold text-gray-900 truncate">
+                        {option.label}
+                      </span>
+                    </span>
+                    <span className="text-xs font-extrabold text-brand-primary shrink-0">
+                      +{formatPricePKR(option.price_pkr)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          {/* Step 2: Optional Prescription Image Upload */}
+          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2.5">
+            <label className="text-xs font-bold text-gray-800 block">
+              Upload Prescription Image{" "}
+              <span className="text-gray-400 font-normal">(Optional)</span>
+            </label>
 
             <input
               ref={fileInputRef}
@@ -211,7 +321,7 @@ export default function OpticalPrescriptionBuilder({
             )}
           </div>
 
-          {/* Step 2: Optional Prescription Text */}
+          {/* Step 3: Optional Prescription Text */}
           <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2">
             <label className="block text-xs font-bold text-gray-800">
               Write Prescription in Text{" "}

@@ -8,7 +8,6 @@ import { useCartStore } from "@/lib/store";
 import ProductGallery from "@/components/product/ProductGallery";
 import ColorSwatchPicker from "@/components/product/ColorSwatchPicker";
 import OpticalPrescriptionBuilder from "@/components/product/OpticalPrescriptionBuilder";
-import ImportantNoticeBanner from "@/components/product/ImportantNoticeBanner";
 import ProductCard from "@/components/product/ProductCard";
 import {
   ShoppingBag,
@@ -158,7 +157,7 @@ export default function ProductDetailClient({
             </div>
 
             {/* Important Optical Notice Banner */}
-            <ImportantNoticeBanner />
+
 
             {/* Color Swatch Picker */}
             {product.variations.length > 0 && (
