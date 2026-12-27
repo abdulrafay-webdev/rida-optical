@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { OpticalSelection } from "@/types";
+import { OpticalSelection, LensCoatingOption } from "@/types";
 import { formatPricePKR } from "@/lib/utils";
 import {
   DEFAULT_SITE_SETTINGS,
@@ -14,6 +14,29 @@ import { Upload, Eye, AlertTriangle, X, MessageCircle, Check } from "lucide-reac
 interface OpticalPrescriptionBuilderProps {
   selection: OpticalSelection;
   onChange: (selection: OpticalSelection) => void;
+}
+
+function toCoatingOption(item: EditableLensOption): LensCoatingOption {
+  const lower = item.label.toLowerCase();
+  const category: LensCoatingOption["category"] = lower.includes("unbreakable")
+    ? "unbreakable"
+    : lower.includes("drive")
+    ? "drive"
+    : lower.includes("photochromic") || lower.includes("transition")
+    ? "transition"
+    : lower.includes("screen")
+    ? "screen"
+    : "clear";
+  const tier: LensCoatingOption["tier"] = lower.includes("premium")
+    ? "premium"
+    : "standard";
+  return {
+    id: item.id,
+    label: item.label,
+    category,
+    tier,
+    price_pkr: item.price_pkr,
+  };
 }
 
 export default function OpticalPrescriptionBuilder({
@@ -57,13 +80,7 @@ export default function OpticalPrescriptionBuilder({
         lensOptions[0];
       onChange({
         type: "prescription",
-        coating: {
-          id: current.id,
-          name: current.label,
-          price_pkr: current.price_pkr,
-          description: "",
-          features: [],
-        },
+        coating: toCoatingOption(current),
         prescriptionDetails: selection.prescriptionDetails || {},
         totalOpticalSurcharge: current.price_pkr,
       });
@@ -74,13 +91,7 @@ export default function OpticalPrescriptionBuilder({
     onChange({
       ...selection,
       type: "prescription",
-      coating: {
-        id: option.id,
-        name: option.label,
-        price_pkr: option.price_pkr,
-        description: "",
-        features: [],
-      },
+      coating: toCoatingOption(option),
       totalOpticalSurcharge: option.price_pkr,
     });
   };
@@ -92,13 +103,7 @@ export default function OpticalPrescriptionBuilder({
     onChange({
       ...selection,
       type: "prescription",
-      coating: selection.coating || {
-        id: current.id,
-        name: current.label,
-        price_pkr: current.price_pkr,
-        description: "",
-        features: [],
-      },
+      coating: selection.coating || toCoatingOption(current),
       prescriptionDetails: {
         ...selection.prescriptionDetails,
         prescriptionText: text,
@@ -122,13 +127,7 @@ export default function OpticalPrescriptionBuilder({
       onChange({
         ...selection,
         type: "prescription",
-        coating: selection.coating || {
-          id: current.id,
-          name: current.label,
-          price_pkr: current.price_pkr,
-          description: "",
-          features: [],
-        },
+        coating: selection.coating || toCoatingOption(current),
         prescriptionDetails: {
           ...selection.prescriptionDetails,
           prescriptionFileName: file.name,
