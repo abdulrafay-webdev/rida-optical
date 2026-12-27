@@ -6,6 +6,12 @@ export interface EditableCarouselCategory {
   alt: string;
 }
 
+export interface EditableLensOption {
+  id: string;
+  label: string;
+  price_pkr: number;
+}
+
 export interface EditableFaqItem {
   q: string;
   a: string;
@@ -13,6 +19,7 @@ export interface EditableFaqItem {
 
 export interface SiteSettings {
   carouselCategories: EditableCarouselCategory[];
+  lensOptions: EditableLensOption[];
   promoBanner: {
     title: string;
     subtitle: string;
@@ -55,6 +62,21 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       image: "/images/women collection.jpeg",
       alt: "Females optical eyewear collection",
     },
+  ],
+  lensOptions: [
+    { id: "clear-lenses", label: "Clear Lenses", price_pkr: 1000 },
+    { id: "clear-lenses-premium", label: "Clear Lenses (Premium)", price_pkr: 2200 },
+    { id: "screen-clear", label: "Screen Clear", price_pkr: 1500 },
+    { id: "screen-clear-premium", label: "Screen Clear (Premium)", price_pkr: 2500 },
+    { id: "screen-photochromic", label: "Screen Photochromic", price_pkr: 1600 },
+    { id: "screen-photochromic-premium", label: "Screen Photochromic (Premium)", price_pkr: 3500 },
+    { id: "drive-clear", label: "Drive Clear", price_pkr: 1900 },
+    { id: "drive-clear-premium", label: "Drive Clear (Premium)", price_pkr: 2500 },
+    { id: "drive-photochromic", label: "Drive Photochromic", price_pkr: 2500 },
+    { id: "drive-photochromic-premium", label: "Drive Photochromic (Premium)", price_pkr: 3500 },
+    { id: "unbreakable-clear", label: "Unbreakable Clear", price_pkr: 1500 },
+    { id: "unbreakable-screen", label: "Unbreakable Screen", price_pkr: 1600 },
+    { id: "unbreakable-photochromic", label: "Unbreakable Photochromic", price_pkr: 3200 },
   ],
   promoBanner: {
     title: "Buy Any Transition Glasses At 10% Discount",
@@ -108,6 +130,10 @@ export function loadSiteSettings(): SiteSettings {
         Array.isArray(parsed.carouselCategories) && parsed.carouselCategories.length > 0
           ? parsed.carouselCategories
           : DEFAULT_SITE_SETTINGS.carouselCategories,
+      lensOptions:
+        Array.isArray(parsed.lensOptions) && parsed.lensOptions.length > 0
+          ? parsed.lensOptions
+          : DEFAULT_SITE_SETTINGS.lensOptions,
       promoBanner: {
         ...DEFAULT_SITE_SETTINGS.promoBanner,
         ...(parsed.promoBanner || {}),

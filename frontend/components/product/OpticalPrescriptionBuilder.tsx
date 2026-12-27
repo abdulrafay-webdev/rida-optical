@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { OpticalSelection } from "@/types";
 import { formatPricePKR } from "@/lib/utils";
+import {
+  DEFAULT_SITE_SETTINGS,
+  loadSiteSettings,
+  EditableLensOption,
+} from "@/lib/siteSettings";
+import { getHomepageSettings } from "@/lib/api";
 import { Upload, Eye, AlertTriangle, X, MessageCircle, Check } from "lucide-react";
 
 interface OpticalPrescriptionBuilderProps {
@@ -10,37 +16,34 @@ interface OpticalPrescriptionBuilderProps {
   onChange: (selection: OpticalSelection) => void;
 }
 
-interface LensOptionItem {
-  id: string;
-  label: string;
-  price_pkr: number;
-}
-
-const LENS_OPTIONS: LensOptionItem[] = [
-  { id: "clear-lenses", label: "Clear Lenses", price_pkr: 1000 },
-  { id: "clear-lenses-premium", label: "Clear Lenses (Premium)", price_pkr: 2200 },
-  { id: "screen-clear", label: "Screen Clear", price_pkr: 1500 },
-  { id: "screen-clear-premium", label: "Screen Clear (Premium)", price_pkr: 2500 },
-  { id: "screen-photochromic", label: "Screen Photochromic", price_pkr: 1600 },
-  { id: "screen-photochromic-premium", label: "Screen Photochromic (Premium)", price_pkr: 3500 },
-  { id: "drive-clear", label: "Drive Clear", price_pkr: 1900 },
-  { id: "drive-clear-premium", label: "Drive Clear (Premium)", price_pkr: 2500 },
-  { id: "drive-photochromic", label: "Drive Photochromic", price_pkr: 2500 },
-  { id: "drive-photochromic-premium", label: "Drive Photochromic (Premium)", price_pkr: 3500 },
-  { id: "unbreakable-clear", label: "Unbreakable Clear", price_pkr: 1500 },
-  { id: "unbreakable-screen", label: "Unbreakable Screen", price_pkr: 1600 },
-  { id: "unbreakable-photochromic", label: "Unbreakable Photochromic", price_pkr: 3200 },
-];
-
 export default function OpticalPrescriptionBuilder({
   selection,
   onChange,
 }: OpticalPrescriptionBuilderProps) {
+  const [lensOptions, setLensOptions] = useState<EditableLensOption[]>(
+    DEFAULT_SITE_SETTINGS.lensOptions
+  );
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const selectedLensId = selection.coating?.id || LENS_OPTIONS[0].id;
+  useEffect(() => {
+    const cached = loadSiteSettings();
+    if (cached.lensOptions.length > 0) {
+      setLensOptions(cached.lensOptions);
+    }
+    getHomepageSettings()
+      .then((remote) => {
+        if (Array.isArray(remote?.lensOptions) && remote.lensOptions.length > 0) {
+          setLensOptions(remote.lensOptions);
+        }
+      })
+      .catch(() => {
+        // Keep cached/default lens options if API is unreachable
+      });
+  }, []);
+
+  const selectedLensId = selection.coating?.id || lensOptions[0]?.id;
 
   const handleTypeChange = (type: "frame_only" | "prescription") => {
     if (type === "frame_only") {
@@ -50,8 +53,8 @@ export default function OpticalPrescriptionBuilder({
       });
     } else {
       const current =
-        LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
-        LENS_OPTIONS[0];
+        lensOptions.find((item) => item.id === selection.coating?.id) ||
+        lensOptions[0];
       onChange({
         type: "prescription",
         coating: {
@@ -67,7 +70,7 @@ export default function OpticalPrescriptionBuilder({
     }
   };
 
-  const handleLensSelect = (option: LensOptionItem) => {
+  const handleLensSelect = (option: EditableLensOption) => {
     onChange({
       ...selection,
       type: "prescription",
@@ -84,8 +87,8 @@ export default function OpticalPrescriptionBuilder({
 
   const handlePrescriptionTextChange = (text: string) => {
     const current =
-      LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
-      LENS_OPTIONS[0];
+      lensOptions.find((item) => item.id === selection.coating?.id) ||
+      lensOptions[0];
     onChange({
       ...selection,
       type: "prescription",
@@ -114,8 +117,8 @@ export default function OpticalPrescriptionBuilder({
     const reader = new FileReader();
     reader.onloadend = () => {
       const current =
-        LENS_OPTIONS.find((item) => item.id === selection.coating?.id) ||
-        LENS_OPTIONS[0];
+        lensOptions.find((item) => item.id === selection.coating?.id) ||
+        lensOptions[0];
       onChange({
         ...selection,
         type: "prescription",
@@ -230,7 +233,7 @@ export default function OpticalPrescriptionBuilder({
               Select Lens Type (Choose One)
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {LENS_OPTIONS.map((option) => {
+              {lensOptions.map((option) => {
                 const isSelected = selectedLensId === option.id;
                 return (
                   <button

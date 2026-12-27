@@ -27,6 +27,10 @@ export default function HomepageSettingsEditor({ token }: { token: string | null
               Array.isArray(remote.carouselCategories) && remote.carouselCategories.length > 0
                 ? remote.carouselCategories
                 : DEFAULT_SITE_SETTINGS.carouselCategories,
+            lensOptions:
+              Array.isArray(remote.lensOptions) && remote.lensOptions.length > 0
+                ? remote.lensOptions
+                : DEFAULT_SITE_SETTINGS.lensOptions,
             promoBanner: {
               ...DEFAULT_SITE_SETTINGS.promoBanner,
               ...(remote.promoBanner || {}),
@@ -118,6 +122,43 @@ export default function HomepageSettingsEditor({ token }: { token: string | null
     setSettings((prev) => ({
       ...prev,
       carouselCategories: prev.carouselCategories.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const updateLensOption = (
+    index: number,
+    field: "label" | "price_pkr",
+    value: string | number
+  ) => {
+    setSettings((prev) => {
+      const next = [...prev.lensOptions];
+      next[index] = {
+        ...next[index],
+        [field]: field === "price_pkr" ? Math.max(0, Number(value) || 0) : String(value),
+      };
+      return { ...prev, lensOptions: next };
+    });
+  };
+
+  const addLensOption = () => {
+    setSettings((prev) => ({
+      ...prev,
+      lensOptions: [
+        ...prev.lensOptions,
+        {
+          id: `lens-${Date.now()}`,
+          label: "New Lens Option",
+          price_pkr: 1500,
+        },
+      ],
+    }));
+  };
+
+  const removeLensOption = (index: number) => {
+    if (settings.lensOptions.length <= 1) return;
+    setSettings((prev) => ({
+      ...prev,
+      lensOptions: prev.lensOptions.filter((_, idx) => idx !== index),
     }));
   };
 
@@ -268,6 +309,73 @@ export default function HomepageSettingsEditor({ token }: { token: string | null
                   onClick={() => removeCarouselItem(idx)}
                   disabled={settings.carouselCategories.length <= 1}
                   title="Remove card"
+                  className="p-2 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30 transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Prescription Lens Options Editor */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-extrabold text-gray-900">
+              Prescription Lens Options & Prices ({settings.lensOptions.length})
+            </h3>
+            <p className="text-[11px] text-gray-500 mt-0.5">
+              Add, edit, delete, or update PKR prices for lenses shown on every product page.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addLensOption}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary text-xs font-bold transition-colors shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Lens</span>
+          </button>
+        </div>
+
+        <div className="p-5 space-y-2.5">
+          {settings.lensOptions.map((lens, idx) => (
+            <div
+              key={lens.id}
+              className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 rounded-xl bg-slate-50 border border-gray-200/80 items-center"
+            >
+              <div className="sm:col-span-7">
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">
+                  Lens Name
+                </label>
+                <input
+                  type="text"
+                  value={lens.label}
+                  onChange={(e) => updateLensOption(idx, "label", e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary bg-white"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">
+                  Price (PKR)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={50}
+                  value={lens.price_pkr}
+                  onChange={(e) => updateLensOption(idx, "price_pkr", e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-bold rounded-lg border border-gray-300 focus:outline-none focus:border-brand-primary bg-white"
+                />
+              </div>
+              <div className="sm:col-span-1 flex sm:justify-end pt-3 sm:pt-4">
+                <button
+                  type="button"
+                  onClick={() => removeLensOption(idx)}
+                  disabled={settings.lensOptions.length <= 1}
+                  title="Delete lens option"
                   className="p-2 rounded-lg text-red-500 hover:bg-red-50 disabled:opacity-30 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
