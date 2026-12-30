@@ -23,7 +23,7 @@ export default function ProductGallery({
   activeVariationImage,
   title,
 }: ProductGalleryProps) {
-  const allImages: ProductImage[] = [primaryImage, ...galleryImages];
+  const allImages: ProductImage[] = [primaryImage, ...(galleryImages || [])].filter(Boolean);
   const [selectedImage, setSelectedImage] = useState<ProductImage>(
     activeVariationImage || primaryImage
   );
