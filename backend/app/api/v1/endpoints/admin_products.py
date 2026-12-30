@@ -281,17 +281,26 @@ async def create_admin_product(
 
     # 7. Persist to Neon PostgreSQL Database
     try:
+        MediaAsset.__table__.create(bind=engine, checkfirst=True)
+        Product.__table__.create(bind=engine, checkfirst=True)
+
         # A. Media Asset
-        db_media = MediaAsset(
-            id=primary_image_dict["id"],
-            title=primary_image_dict["title"],
-            relative_path=primary_image_dict["relative_path"],
-            original_url=primary_image_dict["url"],
-            imagekit_url=primary_image_dict["url"],
-            alt_text=primary_image_dict["alt_text"],
-            mime_type="image/jpeg",
-        )
-        session.add(db_media)
+        existing_media = session.get(MediaAsset, primary_image_dict["id"])
+        if existing_media:
+            existing_media.imagekit_url = primary_image_dict["url"]
+            existing_media.original_url = primary_image_dict["url"]
+            db_media = existing_media
+        else:
+            db_media = MediaAsset(
+                id=primary_image_dict["id"],
+                title=primary_image_dict["title"],
+                relative_path=primary_image_dict["relative_path"],
+                original_url=primary_image_dict["url"],
+                imagekit_url=primary_image_dict["url"],
+                alt_text=primary_image_dict["alt_text"],
+                mime_type="image/jpeg",
+            )
+            session.add(db_media)
         session.flush()
 
         # B. Product

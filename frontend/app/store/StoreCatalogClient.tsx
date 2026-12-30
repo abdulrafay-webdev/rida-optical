@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Product, Category } from "@/types";
 import ProductCard from "@/components/product/ProductCard";
@@ -18,13 +18,28 @@ export default function StoreCatalogClient({
   const searchParams = useSearchParams();
   const queryParam = searchParams.get("q") || "";
 
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [searchQuery, setSearchQuery] = useState(queryParam);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "price_asc" | "price_desc">("featured");
 
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    fetch(`${apiBase}/api/v1/products?page_size=100`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.items) && data.items.length > 0) {
+          setProducts(data.items);
+        }
+      })
+      .catch(() => {
+        // Keep initialProducts if API is unreachable
+      });
+  }, []);
+
   // Filter and sort products
   const filteredProducts = useMemo(() => {
-    let result = [...initialProducts];
+    let result = [...products];
 
     // Filter by search query
     if (searchQuery.trim()) {
