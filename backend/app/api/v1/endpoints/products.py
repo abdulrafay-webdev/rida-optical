@@ -61,8 +61,10 @@ async def list_products(
 
 @router.get("/featured", response_model=List[ProductListItemSchema], summary="Get featured bestseller eyewear")
 async def get_featured_products(
-    limit: int = Query(8, ge=1, le=20, description="Number of featured frames")
+    limit: int = Query(8, ge=1, le=20, description="Number of featured frames"),
+    session: Session = Depends(get_session),
 ):
+    sync_db_products_to_repo(session)
     filter_params = ProductFilterQuery(page=1, page_size=limit)
     items, _ = repo.get_products(filter_params)
     return items
@@ -70,8 +72,10 @@ async def get_featured_products(
 
 @router.get("/{slug_or_id}", response_model=ProductDetailSchema, summary="Get single product by slug or ID")
 async def get_product_detail(
-    slug_or_id: str = Path(..., description="Product slug or numeric ID")
+    slug_or_id: str = Path(..., description="Product slug or numeric ID"),
+    session: Session = Depends(get_session),
 ):
+    sync_db_products_to_repo(session)
     product = repo.get_product(slug_or_id)
     if not product:
         raise HTTPException(
