@@ -1,14 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { PRODUCTS } from "@/lib/data";
 import { getOptimizedImageUrl } from "@/lib/imagekit";
 
 export default function AboutSplitSection() {
   const showcaseImage =
-    PRODUCTS[0]?.gallery_images?.[0]?.url ||
-    PRODUCTS[0]?.primary_image?.url ||
-    "https://ridaoptical.com/wp-content/uploads/2025/07/1000424554-scaled.jpg";
+    "https://ik.imagekit.io/ridaoptical/2025/07/1000424554-scaled.jpg";
 
   return (
     <section className="py-14 bg-white">

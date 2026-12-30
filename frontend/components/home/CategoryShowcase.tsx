@@ -1,65 +1,32 @@
-import React from "react";
-import Link from "next/link";
-import { Glasses, Sun, Monitor, RefreshCw, Eye, Sparkles } from "lucide-react";
+"use client";
 
-const CATEGORY_CARDS = [
-  {
-    title: "Transition Glasses",
-    slug: "transition-glass",
-    description: "Adaptive photochromic lenses that darken in sunlight and clear indoors.",
-    icon: RefreshCw,
-    tag: "Trending",
-    color: "from-amber-500/10 to-orange-500/5",
-    accent: "text-amber-600",
-  },
-  {
-    title: "Eye Glasses",
-    slug: "eye-glasses",
-    description: "Designer rimless, metal, and acetate prescription frames for daily vision.",
-    icon: Glasses,
-    tag: "16+ Models",
-    color: "from-blue-500/10 to-brand-primary/5",
-    accent: "text-brand-primary",
-  },
-  {
-    title: "Screen Glasses",
-    slug: "screen-glass",
-    description: "Certified blue-cut anti-glare protection for monitor, laptop & mobile users.",
-    icon: Monitor,
-    tag: "Blue-Cut",
-    color: "from-cyan-500/10 to-blue-500/5",
-    accent: "text-cyan-600",
-  },
-  {
-    title: "Sunglasses",
-    slug: "sunglasses",
-    description: "Polarized UV400 sunglasses in classic aviator, square & luxury styles.",
-    icon: Sun,
-    tag: "UV400",
-    color: "from-rose-500/10 to-pink-500/5",
-    accent: "text-rose-600",
-  },
-  {
-    title: "Contact Lenses",
-    slug: "contatc-lenses",
-    description: "Comfort-fit cosmetic & power contact lenses for sharp unobstructed sight.",
-    icon: Eye,
-    tag: "Cosmetic & Power",
-    color: "from-emerald-500/10 to-teal-500/5",
-    accent: "text-emerald-600",
-  },
-  {
-    title: "Lenses For Glasses",
-    slug: "lenses-for-glasses",
-    description: "Custom replacement lenses fitted to your existing frame with your prescription.",
-    icon: Sparkles,
-    tag: "Custom Fitting",
-    color: "from-purple-500/10 to-indigo-500/5",
-    accent: "text-purple-600",
-  },
-];
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Glasses, Sun, Tag } from "lucide-react";
+import { Category } from "@/types";
 
 export default function CategoryShowcase() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+    fetch(`${apiBase}/api/v1/categories`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setCategories(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (!loading && categories.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-16 bg-white">
       <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
@@ -71,48 +38,69 @@ export default function CategoryShowcase() {
             Specialized Vision & Eyewear Solutions
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-2">
-            Choose from our specialized optical categories tailored to your daily lifestyle, screen time, and vision needs.
+            Choose from our optical categories tailored to your daily lifestyle and vision needs.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CATEGORY_CARDS.map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className="group relative rounded-2xl border border-gray-200/80 p-6 hover:border-brand-primary hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden bg-white"
-              >
-                <div className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-40 group-hover:opacity-100 transition-opacity`} />
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            {[...Array(2)].map((_, i) => (
+              <div key={i} className="h-44 rounded-2xl border border-gray-200 bg-gray-50 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {categories.map((cat) => {
+              const isSun = cat.slug.includes("sun");
+              const Icon = isSun ? Sun : cat.slug.includes("eye") ? Glasses : Tag;
+              const color = isSun
+                ? "from-rose-500/10 to-pink-500/5"
+                : "from-blue-500/10 to-brand-primary/5";
+              const accent = isSun ? "text-rose-600" : "text-brand-primary";
 
-                <div className="relative z-10 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className={`w-12 h-12 rounded-xl bg-white shadow-sm flex items-center justify-center ${cat.accent}`}>
-                      <Icon className="w-6 h-6" />
+              return (
+                <Link
+                  key={cat.id || cat.slug}
+                  href={`/category/${cat.slug}`}
+                  className="group relative rounded-2xl border border-gray-200/80 p-6 hover:border-brand-primary hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden bg-white"
+                >
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-br ${color} opacity-40 group-hover:opacity-100 transition-opacity`}
+                  />
+
+                  <div className="relative z-10 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div
+                        className={`w-12 h-12 rounded-xl bg-white shadow-xs border border-gray-100 flex items-center justify-center ${accent} group-hover:scale-110 transition-transform`}
+                      >
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      {typeof cat.product_count === "number" && (
+                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/90 border border-gray-200/70 text-gray-700 shadow-2xs">
+                          {cat.product_count} {cat.product_count === 1 ? "Product" : "Products"}
+                        </span>
+                      )}
                     </div>
-                    <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-white/80 shadow-xs text-gray-700">
-                      {cat.tag}
-                    </span>
+
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900 group-hover:text-brand-primary transition-colors">
+                        {cat.name}
+                      </h3>
+                      <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                        {cat.description || `Explore genuine ${cat.name} frames with custom prescription lenses.`}
+                      </p>
+                    </div>
                   </div>
 
-                  <div>
-                    <h3 className="text-base font-bold text-gray-900 group-hover:text-brand-primary transition-colors">
-                      {cat.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-                      {cat.description}
-                    </p>
+                  <div className="relative z-10 mt-5 pt-3 border-t border-gray-100/80 flex items-center text-xs font-bold text-brand-primary">
+                    <span>Shop {cat.name}</span>
+                    <span className="ml-1.5 group-hover:translate-x-1 transition-transform">→</span>
                   </div>
-                </div>
-
-                <div className="relative z-10 pt-4 mt-4 border-t border-gray-100/80 flex items-center text-xs font-bold text-brand-primary group-hover:translate-x-1 transition-transform">
-                  <span>Explore Products &rarr;</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

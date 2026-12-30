@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PRODUCTS, getProductBySlug, getRelatedProducts } from "@/lib/data";
 import { Product } from "@/types";
 import ProductDetailClient from "./ProductDetailClient";
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 interface ProductPageProps {
@@ -13,9 +13,6 @@ interface ProductPageProps {
 }
 
 async function resolveProduct(slug: string): Promise<Product | undefined> {
-  const local = getProductBySlug(slug);
-  if (local) return local;
-
   try {
     const apiBase =
       process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
@@ -30,10 +27,20 @@ async function resolveProduct(slug: string): Promise<Product | undefined> {
   }
 }
 
-export async function generateStaticParams() {
-  return PRODUCTS.map((product) => ({
-    slug: product.slug,
-  }));
+async function resolveRelatedProducts(excludeId: number): Promise<Product[]> {
+  try {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+    const res = await fetch(`${apiBase}/api/v1/products?page_size=5`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const items = Array.isArray(data?.items) ? (data.items as Product[]) : [];
+    return items.filter((p) => p.id !== excludeId).slice(0, 4);
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -76,7 +83,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const related = getRelatedProducts(product.id, product.primary_category?.slug, 4);
+  const related = await resolveRelatedProducts(product.id);
 
   return <ProductDetailClient product={product} relatedProducts={related} />;
 }

@@ -2,14 +2,11 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import {
-  CATEGORIES,
-  getCategoryBySlug,
-  getProductsByCategory,
-  PRODUCTS,
-} from "@/lib/data";
 import ProductCard from "@/components/product/ProductCard";
+import { Category, Product } from "@/types";
 import { Glasses, ArrowLeft } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 interface CategoryPageProps {
   params: Promise<{
@@ -17,17 +14,35 @@ interface CategoryPageProps {
   }>;
 }
 
-export async function generateStaticParams() {
-  return CATEGORIES.map((cat) => ({
-    slug: cat.slug,
-  }));
+async function fetchCategoryAndProducts(
+  slug: string
+): Promise<{ category: Category | null; products: Product[] }> {
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+
+  try {
+    const [catRes, prodRes] = await Promise.all([
+      fetch(`${apiBase}/api/v1/categories/${encodeURIComponent(slug)}`, { cache: "no-store" }),
+      fetch(`${apiBase}/api/v1/products?category=${encodeURIComponent(slug)}&page_size=100`, {
+        cache: "no-store",
+      }),
+    ]);
+
+    const category = catRes.ok ? ((await catRes.json()) as Category) : null;
+    const prodData = prodRes.ok ? await prodRes.json() : { items: [] };
+    const products = Array.isArray(prodData?.items) ? (prodData.items as Product[]) : [];
+
+    return { category, products };
+  } catch {
+    return { category: null, products: [] };
+  }
 }
 
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const { category } = await fetchCategoryAndProducts(slug);
 
   if (!category) {
     return {
@@ -43,18 +58,10 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
+  const { category, products } = await fetchCategoryAndProducts(slug);
 
   if (!category) {
     notFound();
-  }
-
-  // Get products assigned to this category, or fallback to all if zero
-  let products = getProductsByCategory(slug);
-  const isFallback = products.length === 0;
-  if (isFallback) {
-    // Show top optical glasses with a helpful note
-    products = PRODUCTS.slice(0, 8);
   }
 
   return (
@@ -67,31 +74,31 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </Link>
           <span>/</span>
           <Link href="/store" className="hover:text-brand-primary">
-            Categories
+            Store
           </Link>
           <span>/</span>
-          <span className="text-gray-900 font-bold">{category.name}</span>
+          <span className="font-semibold text-gray-800">{category.name}</span>
         </nav>
 
-        {/* Category Header Banner */}
-        <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-8 shadow-xs mb-8">
+        {/* Header */}
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 mb-8 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-brand-primary uppercase tracking-wider mb-1">
                 <Glasses className="w-4 h-4" />
-                <span>Eyewear Category</span>
+                <span>Category Collection</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black text-black">
+              <h1 className="text-2xl sm:text-3xl font-black text-black">
                 {category.name}
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-2 max-w-2xl">
-                Explore our selection of {category.name.toLowerCase()}. All frames can be fitted with single vision, bifocal, or progressive prescription lenses.
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                {category.description ||
+                  `Explore all ${category.name} available with custom single vision, bifocal, and progressive optical lenses.`}
               </p>
             </div>
-
             <Link
               href="/store"
-              className="inline-flex items-center gap-1.5 self-start sm:self-center px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-bold text-gray-700 hover:text-brand-primary bg-gray-100 hover:bg-gray-200/70 px-4 py-2.5 rounded-lg transition-colors self-start sm:self-center"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Frames</span>
@@ -99,21 +106,24 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
         </div>
 
-        {/* If category had 0 items, show notice */}
-        {isFallback && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 mb-8 flex items-center justify-between">
-            <span>
-              ℹ️ We are currently updating specific catalog listings for <strong>{category.name}</strong>. In the meantime, browse our compatible bestseller frames below:
-            </span>
+        {/* Products Grid */}
+        {products.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center space-y-3">
+            <Glasses className="w-10 h-10 text-gray-300 mx-auto" />
+            <h2 className="text-base font-bold text-gray-800">
+              No products in {category.name} yet
+            </h2>
+            <p className="text-xs text-gray-500">
+              Add products to this category from the Admin Panel to see them here.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
         )}
-
-        {/* Product Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
       </div>
     </div>
   );

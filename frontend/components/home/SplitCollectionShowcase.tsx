@@ -1,8 +1,10 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
-import { PRODUCTS } from "@/lib/data";
+import { Product } from "@/types";
 
 interface SplitCollectionShowcaseProps {
   eyebrow: string;
@@ -19,19 +21,28 @@ export default function SplitCollectionShowcase({
   eyebrow,
   title,
   categorySlug,
-  fallbackStartIndex = 0,
   bgClass = "bg-brand-surface/70",
 }: SplitCollectionShowcaseProps) {
-  const matched = PRODUCTS.filter(
-    (p) =>
-      p.primary_category?.slug === categorySlug ||
-      p.all_categories?.some((c) => c.slug === categorySlug)
-  );
+  const [items, setItems] = useState<Product[]>([]);
 
-  const items =
-    matched.length >= 4
-      ? matched.slice(0, 4)
-      : PRODUCTS.slice(fallbackStartIndex, fallbackStartIndex + 4);
+  useEffect(() => {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+    fetch(`${apiBase}/api/v1/products?category=${encodeURIComponent(categorySlug)}&page_size=4`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.items)) {
+          setItems(data.items.slice(0, 4));
+        }
+      })
+      .catch(() => {});
+  }, [categorySlug]);
+
+  if (items.length === 0) {
+    return null;
+  }
 
   return (
     <section className={`py-14 sm:py-16 ${bgClass} border-b border-gray-100`}>
@@ -49,15 +60,15 @@ export default function SplitCollectionShowcase({
 
           <Link
             href={`/category/${categorySlug}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:text-brand-hover border border-brand-primary/30 hover:border-brand-primary bg-white px-4 py-2 rounded-md transition-all shrink-0"
+            className="flex items-center gap-1.5 text-xs font-bold text-brand-primary hover:text-brand-hover transition-colors"
           >
-            <span>View All</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Explore All</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Clean Product Grid (no promo banner) */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        {/* 4-Column Product Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
