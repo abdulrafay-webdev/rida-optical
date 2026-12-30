@@ -313,6 +313,7 @@ export interface ApiAdminProductCreatePayload {
   regular_price_pkr?: number;
   sale_price_pkr?: number;
   category_id?: number;
+  category_ids?: number[];
   category_slug?: string;
   stock_status?: string;
   is_featured?: boolean;

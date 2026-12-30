@@ -113,6 +113,7 @@ class AdminProductCreate(BaseModel):
     regular_price_pkr: Optional[float] = None
     sale_price_pkr: Optional[float] = None
     category_id: Optional[int] = None
+    category_ids: Optional[List[int]] = None
     category_slug: Optional[str] = None
     stock_status: str = Field(default="instock")
     is_featured: bool = False
@@ -132,6 +133,7 @@ class AdminProductUpdate(BaseModel):
     regular_price_pkr: Optional[float] = None
     sale_price_pkr: Optional[float] = None
     category_id: Optional[int] = None
+    category_ids: Optional[List[int]] = None
     category_slug: Optional[str] = None
     stock_status: Optional[str] = None
     is_featured: Optional[bool] = None

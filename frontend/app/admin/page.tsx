@@ -141,6 +141,7 @@ export default function AdminDashboardPage() {
   const [productForm, setProductForm] = useState<{
     title: string;
     category_slug: string;
+    category_ids: number[];
     base_price_pkr: number;
     sale_price_pkr?: number;
     sku?: string;
@@ -154,6 +155,7 @@ export default function AdminDashboardPage() {
   }>({
     title: "",
     category_slug: "eye-glasses",
+    category_ids: [],
     base_price_pkr: 2500,
     sale_price_pkr: undefined,
     sku: "",
@@ -179,6 +181,7 @@ export default function AdminDashboardPage() {
   const [editProductForm, setEditProductForm] = useState<{
     title: string;
     category_slug: string;
+    category_ids: number[];
     base_price_pkr: number;
     sale_price_pkr?: number;
     sku?: string;
@@ -192,6 +195,7 @@ export default function AdminDashboardPage() {
   }>({
     title: "",
     category_slug: "eye-glasses",
+    category_ids: [],
     base_price_pkr: 2500,
     sale_price_pkr: undefined,
     sku: "",
@@ -441,6 +445,7 @@ export default function AdminDashboardPage() {
     const payload: ApiAdminProductCreatePayload = {
       title: productForm.title.trim(),
       category_slug: productForm.category_slug,
+      category_ids: productForm.category_ids.length > 0 ? productForm.category_ids : undefined,
       base_price_pkr: Number(productForm.base_price_pkr),
       sale_price_pkr: productForm.sale_price_pkr ? Number(productForm.sale_price_pkr) : undefined,
       sku: productForm.sku?.trim() || undefined,
@@ -467,6 +472,7 @@ export default function AdminDashboardPage() {
         setProductForm({
           title: "",
           category_slug: "eye-glasses",
+          category_ids: [],
           base_price_pkr: 2500,
           sale_price_pkr: undefined,
           sku: "",
@@ -509,6 +515,7 @@ export default function AdminDashboardPage() {
       setEditProductForm({
         title: prod.title || "",
         category_slug: prod.primary_category?.slug || "eye-glasses",
+        category_ids: [],
         base_price_pkr: prod.base_price_pkr || 2500,
         sale_price_pkr: prod.sale_price_pkr || undefined,
         sku: prod.sku || "",
@@ -1731,6 +1738,39 @@ export default function AdminDashboardPage() {
                         </>
                       )}
                     </select>
+                    {categories.length > 0 && (
+                      <div className="mt-2">
+                        <span className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Or Select Multiple Categories
+                        </span>
+                        <div className="max-h-28 overflow-y-auto grid grid-cols-2 gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                          {categories.map((c) => {
+                            const checked = productForm.category_ids.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => {
+                                    setProductForm((prev) => ({
+                                      ...prev,
+                                      category_ids: checked
+                                        ? prev.category_ids.filter((id) => id !== c.id)
+                                        : [...prev.category_ids, c.id],
+                                    }));
+                                  }}
+                                  className="rounded border-slate-300 text-brand-primary"
+                                />
+                                <span className="truncate">{c.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -2020,6 +2060,39 @@ export default function AdminDashboardPage() {
                         </>
                       )}
                     </select>
+                    {categories.length > 0 && (
+                      <div className="mt-2">
+                        <span className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Or Select Multiple Categories
+                        </span>
+                        <div className="max-h-28 overflow-y-auto grid grid-cols-2 gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                          {categories.map((c) => {
+                            const checked = productForm.category_ids.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => {
+                                    setProductForm((prev) => ({
+                                      ...prev,
+                                      category_ids: checked
+                                        ? prev.category_ids.filter((id) => id !== c.id)
+                                        : [...prev.category_ids, c.id],
+                                    }));
+                                  }}
+                                  className="rounded border-slate-300 text-brand-primary"
+                                />
+                                <span className="truncate">{c.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -2088,6 +2161,39 @@ export default function AdminDashboardPage() {
                       <option value="outofstock">Out of Stock</option>
                       <option value="onbackorder">Backorder</option>
                     </select>
+                    {categories.length > 0 && (
+                      <div className="mt-2">
+                        <span className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                          Or Select Multiple Categories
+                        </span>
+                        <div className="max-h-28 overflow-y-auto grid grid-cols-2 gap-1.5 p-2 rounded-xl border border-slate-200 bg-slate-50">
+                          {categories.map((c) => {
+                            const checked = productForm.category_ids.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                className="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => {
+                                    setProductForm((prev) => ({
+                                      ...prev,
+                                      category_ids: checked
+                                        ? prev.category_ids.filter((id) => id !== c.id)
+                                        : [...prev.category_ids, c.id],
+                                    }));
+                                  }}
+                                  className="rounded border-slate-300 text-brand-primary"
+                                />
+                                <span className="truncate">{c.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="sm:col-span-2 flex flex-wrap gap-6 pt-2">

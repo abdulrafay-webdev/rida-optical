@@ -128,25 +128,44 @@ async def create_admin_product(
 
     sku = payload.sku.strip() if payload.sku and payload.sku.strip() else f"RO-{new_product_id}"
 
-    # 3. Match or Assign Category
-    category_id = payload.category_id
-    category_name = "Eye Glasses"
-    category_slug = "eye-glasses"
+    # 3. Match or Assign Category (supports single or multiple category_ids)
+    selected_categories: List[Dict[str, Any]] = []
+    if payload.category_ids and len(payload.category_ids) > 0:
+        for cid in payload.category_ids:
+            cat_in_repo = repo._categories_by_id.get(cid)
+            if cat_in_repo:
+                selected_categories.append({
+                    "id": cat_in_repo["id"],
+                    "name": cat_in_repo["name"],
+                    "slug": cat_in_repo["slug"],
+                })
+    if not selected_categories:
+        category_id = payload.category_id
+        category_name = "Eye Glasses"
+        category_slug = "eye-glasses"
+        if category_id:
+            cat_in_repo = repo._categories_by_id.get(category_id)
+            if cat_in_repo:
+                category_name = cat_in_repo["name"]
+                category_slug = cat_in_repo["slug"]
+        elif payload.category_slug:
+            cat_in_repo = repo._categories_by_slug.get(payload.category_slug.lower())
+            if cat_in_repo:
+                category_id = cat_in_repo["id"]
+                category_name = cat_in_repo["name"]
+                category_slug = cat_in_repo["slug"]
+        else:
+            category_id = 133
+        selected_categories.append({
+            "id": category_id,
+            "name": category_name,
+            "slug": category_slug,
+        })
 
-    if category_id:
-        cat_in_repo = repo._categories_by_id.get(category_id)
-        if cat_in_repo:
-            category_name = cat_in_repo["name"]
-            category_slug = cat_in_repo["slug"]
-    elif payload.category_slug:
-        cat_in_repo = repo._categories_by_slug.get(payload.category_slug.lower())
-        if cat_in_repo:
-            category_id = cat_in_repo["id"]
-            category_name = cat_in_repo["name"]
-            category_slug = cat_in_repo["slug"]
-    else:
-        # Default to Eye Glasses (id: 133)
-        category_id = 133
+    primary_cat = selected_categories[0]
+    category_id = primary_cat["id"]
+    category_name = primary_cat["name"]
+    category_slug = primary_cat["slug"]
 
     # 4. Handle Primary Image
     default_img_url = payload.primary_image_url or "https://ik.imagekit.io/ridaoptical/tr:w-600/default-frame.jpg"
@@ -237,18 +256,8 @@ async def create_admin_product(
         "total_sales": 0,
         "short_description": payload.short_description or "",
         "description": payload.description or f"High quality optical frames: {payload.title}. Engineered for lightweight comfort and all-day vision clarity.",
-        "primary_category": {
-            "id": category_id,
-            "name": category_name,
-            "slug": category_slug,
-        },
-        "all_categories": [
-            {
-                "id": category_id,
-                "name": category_name,
-                "slug": category_slug,
-            }
-        ],
+        "primary_category": primary_cat,
+        "all_categories": selected_categories,
         "has_prescription_support": payload.has_prescription_support,
         "primary_image": primary_image_dict,
         "gallery_images": [primary_image_dict],
