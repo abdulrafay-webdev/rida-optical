@@ -1,6 +1,9 @@
 import math
 from typing import Optional, List
-from fastapi import APIRouter, HTTPException, Query, Path
+from fastapi import APIRouter, HTTPException, Query, Path, Depends
+from sqlmodel import Session
+from app.core.database import get_session
+from app.api.v1.endpoints.admin_products import sync_db_products_to_repo
 from app.data.loader import repo
 from app.schemas.product import (
     ProductListItemSchema,
@@ -24,7 +27,9 @@ async def list_products(
     sort_by: str = Query("featured", pattern="^(featured|price_asc|price_desc|title_asc)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    session: Session = Depends(get_session),
 ):
+    sync_db_products_to_repo(session)
     filter_params = ProductFilterQuery(
         category=category,
         q=q,

@@ -20,19 +20,18 @@ def slugify(text: str) -> str:
     return re.sub(r"[-\s]+", "-", cleaned)
 
 
-@router.get("", summary="Admin: List all products for catalog management")
-async def list_admin_products(
-    q: Optional[str] = Query(None, description="Search by title, SKU, or category"),
-    category: Optional[str] = Query(None),
-    session: Session = Depends(get_session),
-    admin: User = Depends(get_current_admin),
-):
+def sync_db_products_to_repo(session: Session) -> None:
     try:
         Product.__table__.create(bind=engine, checkfirst=True)
+        MediaAsset.__table__.create(bind=engine, checkfirst=True)
         db_products = session.exec(select(Product)).all()
         for db_p in db_products:
             if db_p.id not in repo._products_by_id:
-                cat_obj = repo._categories_by_id.get(db_p.primary_category_id) if db_p.primary_category_id else None
+                cat_obj = (
+                    repo._categories_by_id.get(db_p.primary_category_id)
+                    if db_p.primary_category_id
+                    else None
+                )
                 img_url = "https://ik.imagekit.io/ridaoptical/tr:w-600/default-frame.jpg"
                 if db_p.primary_image_id:
                     asset = session.get(MediaAsset, db_p.primary_image_id)
@@ -63,6 +62,16 @@ async def list_admin_products(
                 repo._products_by_slug[db_p.slug.lower()] = p_dict
     except Exception:
         pass
+
+
+@router.get("", summary="Admin: List all products for catalog management")
+async def list_admin_products(
+    q: Optional[str] = Query(None, description="Search by title, SKU, or category"),
+    category: Optional[str] = Query(None),
+    session: Session = Depends(get_session),
+    admin: User = Depends(get_current_admin),
+):
+    sync_db_products_to_repo(session)
 
     products = repo._products
     if q and q.strip():
