@@ -367,8 +367,18 @@ async def create_admin_product(
         session.add(db_product)
         session.flush()
 
-        # C. Category Link
-        if category_id:
+        # C. Category Link (ensure Category exists in DB first)
+        if category_id and primary_cat:
+            Category.__table__.create(bind=engine, checkfirst=True)
+            db_cat = session.get(Category, category_id)
+            if not db_cat:
+                db_cat = Category(
+                    id=category_id,
+                    name=primary_cat.get("name", "Eyewear"),
+                    slug=primary_cat.get("slug", payload.category_slug),
+                )
+                session.add(db_cat)
+                session.flush()
             link = ProductCategoryLink(product_id=db_product.id, category_id=category_id)
             session.add(link)
 
@@ -395,8 +405,10 @@ async def create_admin_product(
         session.commit()
     except Exception as db_err:
         session.rollback()
-        # Non-fatal if DB table has slight schema deviation; data loader will still serve it!
-        print(f"Warning: Neon DB persistence notice: {db_err}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to save product to Neon PostgreSQL database: {db_err}",
+        )
 
     # 8. Register in in-memory repository & disk file
     saved_product = repo.add_product(product_dict)
