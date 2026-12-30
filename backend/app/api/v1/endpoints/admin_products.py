@@ -611,3 +611,191 @@ async def delete_admin_product(
         "message": f"Product {product_id} has been permanently deleted.",
         "deleted_id": product_id,
     }
+
+
+@router.post("/reset-demo", summary="Admin: Reset DB with 5 core categories and 5 demo products")
+async def reset_demo_catalog(
+    session: Session = Depends(get_session),
+    admin: User = Depends(get_current_admin),
+):
+    from sqlalchemy import text
+
+    try:
+        ProductCategoryLink.__table__.create(bind=engine, checkfirst=True)
+        ProductVariation.__table__.create(bind=engine, checkfirst=True)
+        Product.__table__.create(bind=engine, checkfirst=True)
+        Category.__table__.create(bind=engine, checkfirst=True)
+        MediaAsset.__table__.create(bind=engine, checkfirst=True)
+
+        session.exec(text("DELETE FROM product_category_links"))
+        session.exec(text("DELETE FROM product_variations"))
+        session.exec(text("DELETE FROM products"))
+        session.exec(text("DELETE FROM categories"))
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to clear DB: {e}")
+
+    repo._products.clear()
+    repo._products_by_id.clear()
+    repo._products_by_slug.clear()
+    repo._categories.clear()
+    repo._categories_by_id.clear()
+    repo._categories_by_slug.clear()
+
+    demo_categories = [
+        {"id": 1, "name": "Men", "slug": "men", "description": "Classic & designer optical frames for men"},
+        {"id": 2, "name": "Women", "slug": "women", "description": "Elegant & trending optical frames for women"},
+        {"id": 3, "name": "Kids", "slug": "kids", "description": "Durable & lightweight eyewear for kids"},
+        {"id": 4, "name": "Sunglasses", "slug": "sunglasses", "description": "UV400 & polarized fashion sunglasses"},
+        {"id": 5, "name": "Transition Glasses", "slug": "transition-glasses", "description": "Photochromic lenses that darken in sunlight"},
+    ]
+
+    for c in demo_categories:
+        db_cat = Category(
+            id=c["id"],
+            name=c["name"],
+            slug=c["slug"],
+            description=c["description"],
+            product_count=1,
+            is_active=True,
+        )
+        session.add(db_cat)
+        repo.add_category({
+            "id": c["id"],
+            "name": c["name"],
+            "slug": c["slug"],
+            "parent_id": None,
+            "description": c["description"],
+            "product_count": 1,
+            "thumbnail_id": None,
+        })
+    session.flush()
+
+    demo_products = [
+        {
+            "id": 6001,
+            "title": "Maybach Rimless Executive Frame",
+            "slug": "maybach-rimless-executive",
+            "sku": "RO-6001",
+            "price": 2499.0,
+            "sale_price": 2199.0,
+            "cat_id": 1,
+            "image": "https://ik.imagekit.io/ridaoptical/2026/06/1000185251.jpg",
+            "desc": "Lightweight rimless titanium-alloy frame crafted for men with prescription lens support.",
+        },
+        {
+            "id": 6002,
+            "title": "Cat-Eye Chic Optical Frame",
+            "slug": "cat-eye-chic-optical",
+            "sku": "RO-6002",
+            "price": 1999.0,
+            "sale_price": 1699.0,
+            "cat_id": 2,
+            "image": "https://ik.imagekit.io/ridaoptical/2026/08/1000490889-1-scaled.jpg",
+            "desc": "Elegant women's cat-eye frame with comfortable nose pads and blue-cut compatibility.",
+        },
+        {
+            "id": 6003,
+            "title": "FlexiKids Bendable Optical Frame",
+            "slug": "flexikids-bendable-frame",
+            "sku": "RO-6003",
+            "price": 1499.0,
+            "sale_price": 1299.0,
+            "cat_id": 3,
+            "image": "https://ik.imagekit.io/ridaoptical/2025/09/1000098097-scaled.jpg",
+            "desc": "Super flexible TR90 kids optical frame engineered for everyday school and play durability.",
+        },
+        {
+            "id": 6004,
+            "title": "Classic Aviator Polarized Sunglasses",
+            "slug": "classic-aviator-polarized-sunglasses",
+            "sku": "RO-6004",
+            "price": 2299.0,
+            "sale_price": 1899.0,
+            "cat_id": 4,
+            "image": "https://ik.imagekit.io/ridaoptical/2026/06/1000200087-1.jpg",
+            "desc": "UV400 polarized metal sunglasses with anti-glare tint for driving and outdoor wear.",
+        },
+        {
+            "id": 6005,
+            "title": "Smart Photochromic Transition Frame",
+            "slug": "smart-photochromic-transition-frame",
+            "sku": "RO-6005",
+            "price": 2999.0,
+            "sale_price": 2599.0,
+            "cat_id": 5,
+            "image": "https://ik.imagekit.io/ridaoptical/2025/08/1000484452-scaled.jpg",
+            "desc": "Adaptive transition lenses that stay crystal clear indoors and darken rapidly in sunlight.",
+        },
+    ]
+
+    for dp in demo_products:
+        media_id = dp["id"] * 10
+        db_media = session.get(MediaAsset, media_id)
+        if not db_media:
+            db_media = MediaAsset(
+                id=media_id,
+                title=f"{dp['slug']}.jpg",
+                file_path=dp["image"],
+                original_url=dp["image"],
+                imagekit_url=dp["image"],
+                alt_text=dp["title"],
+                mime_type="image/jpeg",
+            )
+            session.add(db_media)
+        else:
+            db_media.imagekit_url = dp["image"]
+            db_media.original_url = dp["image"]
+            db_media.file_path = dp["image"]
+        session.flush()
+
+        db_prod = Product(
+            id=dp["id"],
+            title=dp["title"],
+            slug=dp["slug"],
+            sku=dp["sku"],
+            base_price_pkr=dp["price"],
+            regular_price_pkr=dp["price"],
+            sale_price_pkr=dp["sale_price"],
+            stock_status="instock",
+            is_featured=True,
+            total_sales=0,
+            short_description=dp["desc"],
+            description=dp["desc"],
+            has_prescription_support=True,
+            primary_image_id=media_id,
+            meta_title=f"{dp['title']} | Rida Optical Pakistan",
+            meta_description=dp["desc"],
+        )
+        session.add(db_prod)
+        session.flush()
+
+        session.add(ProductCategoryLink(product_id=dp["id"], category_id=dp["cat_id"]))
+
+        var_id = dp["id"] * 100 + 1
+        session.add(ProductVariation(
+            id=var_id,
+            product_id=dp["id"],
+            title=f"{dp['title']} - Classic Black",
+            slug=f"{dp['slug']}-classic-black",
+            sku=f"{dp['sku']}-BLK",
+            color_name="Classic Black",
+            color_slug="classic-black",
+            color_hex="#111111",
+            size="Standard",
+            price_pkr=dp["price"],
+            regular_price_pkr=dp["price"],
+            sale_price_pkr=dp["sale_price"],
+            stock_status="instock",
+            image_id=media_id,
+        ))
+
+    session.commit()
+    sync_db_products_to_repo(session)
+
+    return {
+        "success": True,
+        "categories_count": len(demo_categories),
+        "products_count": len(demo_products),
+    }

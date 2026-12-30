@@ -1,20 +1,47 @@
 [
   {
-    "id": 133,
-    "name": "Eye Glasses",
-    "slug": "eye-glasses",
+    "id": 1,
+    "name": "Men",
+    "slug": "men",
     "parent_id": null,
-    "description": "Prescription and fashion optical eyeglass frames",
-    "product_count": 0,
+    "description": "Classic & designer optical frames for men",
+    "product_count": 1,
     "thumbnail_id": null
   },
   {
-    "id": 132,
-    "name": "SunGlasses",
+    "id": 2,
+    "name": "Women",
+    "slug": "women",
+    "parent_id": null,
+    "description": "Elegant & trending optical frames for women",
+    "product_count": 1,
+    "thumbnail_id": null
+  },
+  {
+    "id": 3,
+    "name": "Kids",
+    "slug": "kids",
+    "parent_id": null,
+    "description": "Durable & lightweight eyewear for kids",
+    "product_count": 1,
+    "thumbnail_id": null
+  },
+  {
+    "id": 4,
+    "name": "Sunglasses",
     "slug": "sunglasses",
     "parent_id": null,
-    "description": "UV-protected and polarized sunglasses",
-    "product_count": 0,
+    "description": "UV400 & polarized fashion sunglasses",
+    "product_count": 1,
+    "thumbnail_id": null
+  },
+  {
+    "id": 5,
+    "name": "Transition Glasses",
+    "slug": "transition-glasses",
+    "parent_id": null,
+    "description": "Photochromic lenses that darken in sunlight",
+    "product_count": 1,
     "thumbnail_id": null
   }
 ]

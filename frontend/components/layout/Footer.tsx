@@ -113,33 +113,28 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/category/eye-glasses" className="hover:text-brand-primary transition-colors">
-                  Optical Eye Glasses
+                <Link href="/category/men" className="hover:text-brand-primary transition-colors">
+                  Men
+                </Link>
+              </li>
+              <li>
+                <Link href="/category/women" className="hover:text-brand-primary transition-colors">
+                  Women
+                </Link>
+              </li>
+              <li>
+                <Link href="/category/kids" className="hover:text-brand-primary transition-colors">
+                  Kids
                 </Link>
               </li>
               <li>
                 <Link href="/category/sunglasses" className="hover:text-brand-primary transition-colors">
-                  Fashion Sunglasses
+                  Sunglasses
                 </Link>
               </li>
               <li>
-                <Link href="/category/screen-glass" className="hover:text-brand-primary transition-colors">
-                  Blue-Cut Screen Glasses
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/transition-glass" className="hover:text-brand-primary transition-colors">
-                  Photochromic Transition Lenses
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/contatc-lenses" className="hover:text-brand-primary transition-colors">
-                  Contact Lenses
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/lenses-for-glasses" className="hover:text-brand-primary transition-colors">
-                  Custom Replacement Lenses
+                <Link href="/category/transition-glasses" className="hover:text-brand-primary transition-colors">
+                  Transition Glasses
                 </Link>
               </li>
             </ul>

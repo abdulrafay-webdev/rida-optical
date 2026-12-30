@@ -26,9 +26,12 @@ async def list_categories(
     try:
         Category.__table__.create(bind=engine, checkfirst=True)
         db_cats = session.exec(select(Category)).all()
-        for c in db_cats:
-            if not repo.get_category(str(c.id)):
-                repo._categories.append({
+        if db_cats:
+            repo._categories.clear()
+            repo._categories_by_id.clear()
+            repo._categories_by_slug.clear()
+            for c in db_cats:
+                c_dict = {
                     "id": c.id,
                     "name": c.name,
                     "slug": c.slug,
@@ -36,9 +39,10 @@ async def list_categories(
                     "description": c.description or "",
                     "product_count": c.product_count or 0,
                     "thumbnail_id": None,
-                })
-                repo._categories_by_id[c.id] = repo._categories[-1]
-                repo._categories_by_slug[c.slug.lower()] = repo._categories[-1]
+                }
+                repo._categories.append(c_dict)
+                repo._categories_by_id[c.id] = c_dict
+                repo._categories_by_slug[c.slug.lower()] = c_dict
     except Exception:
         pass
     return repo.get_categories(parent_only=parent_only, as_tree=tree)

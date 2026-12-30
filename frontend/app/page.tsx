@@ -14,19 +14,19 @@ export default function HomePage() {
       <HeroSection />
       <CategoryCarousel />
       <SplitCollectionShowcase
-        eyebrow="Precision Vision"
-        title="Optical Eyeglasses"
+        eyebrow="Men's Collection"
+        title="Men's Optical Frames"
         promoTitle="Elevate Your Daily Vision"
         promoSubtitle="Rimless, metal, and acetate prescription frames tailored for comfort and clarity."
-        categorySlug="eye-glasses"
+        categorySlug="men"
         fallbackStartIndex={0}
       />
       <SplitCollectionShowcase
         eyebrow="Adaptive Protection"
-        title="Transition & Screen Glasses"
+        title="Transition Glasses"
         promoTitle="Smart Lenses For Every Light"
-        promoSubtitle="Certified blue-cut screen protection and photochromic transition lenses that adapt to sunlight."
-        categorySlug="transition-glass"
+        promoSubtitle="Photochromic transition lenses that stay clear indoors and darken in sunlight."
+        categorySlug="transition-glasses"
         fallbackStartIndex={4}
         reverse
         bgClass="bg-white"

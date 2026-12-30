@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SafeImage from "@/components/common/SafeImage";
 import { usePathname } from "next/navigation";
@@ -9,32 +9,68 @@ import {
   Search,
   Menu,
   X,
-  Phone,
   MessageCircle,
+  ChevronDown,
+  Tag,
 } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { Category } from "@/types";
 
-const NAV_ITEMS = [
+const STATIC_NAV_BEFORE = [
   { label: "Home", href: "/" },
   { label: "All Glasses", href: "/store" },
-  { label: "Eye Glasses", href: "/category/eye-glasses" },
-  { label: "Sunglasses", href: "/category/sunglasses" },
-  { label: "Screen Glasses", href: "/category/screen-glass" },
-  { label: "Transition Glasses", href: "/category/transition-glass" },
+];
+
+const STATIC_NAV_AFTER = [
   { label: "Reviews", href: "/review-gallery" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
+const FALLBACK_CATEGORIES: Category[] = [
+  { id: 1, name: "Men", slug: "men", parent_id: null, description: "" },
+  { id: 2, name: "Women", slug: "women", parent_id: null, description: "" },
+  { id: 3, name: "Kids", slug: "kids", parent_id: null, description: "" },
+  { id: 4, name: "Sunglasses", slug: "sunglasses", parent_id: null, description: "" },
+  { id: 5, name: "Transition Glasses", slug: "transition-glasses", parent_id: null, description: "" },
+];
+
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCatsOpen, setMobileCatsOpen] = useState(false);
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
+  const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const openCart = useCartStore((s) => s.openCart);
   const itemCount = useCartStore((s) => s.getItemCount());
+
+  useEffect(() => {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+    fetch(`${apiBase}/api/v1/categories`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCatDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,7 +112,75 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center space-x-6 text-sm font-semibold">
-            {NAV_ITEMS.map((item) => {
+            {STATIC_NAV_BEFORE.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "transition-colors py-1 relative",
+                    isActive
+                      ? "text-brand-primary font-bold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-brand-primary"
+                      : "text-gray-700 hover:text-brand-primary"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
+            {/* Dynamic Categories Dropdown Button */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setCatDropdownOpen((prev) => !prev)}
+                className={cn(
+                  "flex items-center gap-1.5 py-1 transition-colors",
+                  pathname.startsWith("/category") || catDropdownOpen
+                    ? "text-brand-primary font-bold"
+                    : "text-gray-700 hover:text-brand-primary"
+                )}
+              >
+                <span>Categories</span>
+                <ChevronDown
+                  className={cn(
+                    "w-4 h-4 transition-transform duration-200",
+                    catDropdownOpen && "rotate-180"
+                  )}
+                />
+              </button>
+
+              {catDropdownOpen && (
+                <div className="absolute left-0 top-full mt-3 w-60 bg-white rounded-2xl border border-gray-200/90 shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
+                    Browse Categories
+                  </div>
+                  <div className="py-1 max-h-80 overflow-y-auto">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.id || cat.slug}
+                        href={`/category/${cat.slug}`}
+                        onClick={() => setCatDropdownOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between px-4 py-2.5 text-xs font-semibold transition-colors",
+                          pathname === `/category/${cat.slug}`
+                            ? "bg-blue-50 text-brand-primary"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-brand-primary"
+                        )}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Tag className="w-3.5 h-3.5 text-brand-primary/70" />
+                          <span>{cat.name}</span>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {STATIC_NAV_AFTER.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
@@ -160,7 +264,7 @@ export default function Navbar() {
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-gray-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg animate-in slide-in-from-top-4">
-          {NAV_ITEMS.map((item) => (
+          {STATIC_NAV_BEFORE.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -175,6 +279,54 @@ export default function Navbar() {
               {item.label}
             </Link>
           ))}
+
+          {/* Mobile Categories Accordion */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setMobileCatsOpen((prev) => !prev)}
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-primary transition-colors"
+            >
+              <span>Categories</span>
+              <ChevronDown
+                className={cn(
+                  "w-4 h-4 transition-transform",
+                  mobileCatsOpen && "rotate-180"
+                )}
+              />
+            </button>
+            {mobileCatsOpen && (
+              <div className="pl-4 mt-1 space-y-1 border-l-2 border-gray-100 ml-3">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id || cat.slug}
+                    href={`/category/${cat.slug}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-brand-primary hover:bg-gray-50"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {STATIC_NAV_AFTER.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={cn(
+                "block px-3 py-2.5 rounded-lg text-base font-medium transition-colors",
+                pathname === item.href
+                  ? "bg-brand-primary/10 text-brand-primary font-bold"
+                  : "text-gray-700 hover:bg-gray-50 hover:text-brand-primary"
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+
           <div className="pt-4 border-t border-gray-100 flex flex-col gap-2">
             <a
               href="https://wa.me/923212318001"
