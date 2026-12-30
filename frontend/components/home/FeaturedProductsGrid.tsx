@@ -1,87 +1,74 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Glasses } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { PRODUCTS } from "@/lib/data";
-
-const TABS = [
-  { id: "all", label: "All Frames", href: "/store" },
-  { id: "eye-glasses", label: "Eye Glasses", href: "/category/eye-glasses" },
-  { id: "transition-glass", label: "Transition", href: "/category/transition-glass" },
-  { id: "screen-glass", label: "Screen Glasses", href: "/category/screen-glass" },
-  { id: "sunglasses", label: "Sunglasses", href: "/category/sunglasses" },
-];
+import { Product } from "@/types";
 
 export default function FeaturedProductsGrid() {
-  const [activeTab, setActiveTab] = useState("all");
+  // Show 8 featured products on homepage, updated live from backend API
+  const [featured, setFeatured] = useState<Product[]>(PRODUCTS.slice(0, 8));
+  const [totalCount, setTotalCount] = useState<number>(PRODUCTS.length);
 
-  const activeTabObj = TABS.find((t) => t.id === activeTab) || TABS[0];
-
-  const displayedProducts = useMemo(() => {
-    if (activeTab === "all") return PRODUCTS.slice(0, 8);
-    const filtered = PRODUCTS.filter(
-      (p) =>
-        p.primary_category?.slug === activeTab ||
-        p.all_categories?.some((c) => c.slug === activeTab)
-    );
-    return filtered.length > 0 ? filtered.slice(0, 8) : PRODUCTS.slice(0, 8);
-  }, [activeTab]);
+  useEffect(() => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+    fetch(`${apiBase}/api/v1/products?page_size=8`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.items) && data.items.length > 0) {
+          setFeatured(data.items);
+          if (typeof data?.meta?.total === "number") {
+            setTotalCount(data.meta.total);
+          }
+        }
+      })
+      .catch(() => {
+        // Keep static fallback if API is unreachable
+      });
+  }, []);
 
   return (
-    <section className="py-16 bg-white border-b border-gray-100">
+    <section className="py-16 bg-brand-surface/60 border-y border-gray-100">
       <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Centered Header */}
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <span className="text-xs font-bold text-brand-primary uppercase tracking-wider">
-            Our Top Collections
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
-            Featured Eyewear & Optical Frames
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500 mt-2">
-            Hand-picked bestsellers ready for single vision, bifocal, and progressive prescription lenses.
-          </p>
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-primary uppercase tracking-wider">
+              <Glasses className="w-4 h-4" />
+              <span>Catalog Showcase</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-black mt-1">
+              Featured Eyewear & Optical Frames
+            </h2>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              Hand-picked bestsellers ready for single vision, bifocal, and progressive prescription lenses.
+            </p>
+          </div>
+
+          <Link
+            href="/store"
+            className="flex items-center gap-2 text-xs font-bold text-brand-primary hover:text-brand-hover bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-xs hover:shadow-sm transition-all"
+          >
+            <span>View All ({totalCount}) Frames</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        {/* Centered Horizontal Tabs (ShopPoint style with blue underline) */}
-        <div className="flex items-center justify-center flex-wrap gap-2 sm:gap-6 border-b border-gray-200 mb-10">
-          {TABS.map((tab) => {
-            const isActive = tab.id === activeTab;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`pb-3 px-2 text-xs sm:text-sm font-bold transition-colors relative ${
-                  isActive
-                    ? "text-brand-primary"
-                    : "text-gray-500 hover:text-gray-900"
-                }`}
-              >
-                {tab.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-primary rounded-full" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 2-col mobile / 3-col tablet / 4-col desktop product grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-          {displayedProducts.map((product) => (
+        {/* 4-column product grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
-        {/* Centered View All Button */}
-        <div className="mt-10 text-center">
+        {/* Bottom CTA */}
+        <div className="mt-12 text-center">
           <Link
-            href={activeTabObj.href}
-            className="inline-flex items-center gap-2 px-8 py-3 rounded-md bg-brand-navy hover:bg-brand-primary text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+            href="/store"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-brand-navy hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
           >
-            <span>View All {activeTab === "all" ? `(${PRODUCTS.length})` : activeTabObj.label}</span>
+            <span>Browse Complete Optical Collection</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
