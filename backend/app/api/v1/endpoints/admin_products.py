@@ -335,7 +335,7 @@ async def create_admin_product(
             db_media = MediaAsset(
                 id=primary_image_dict["id"],
                 title=primary_image_dict["title"],
-                relative_path=primary_image_dict["relative_path"],
+                file_path=primary_image_dict["relative_path"] or primary_image_dict["url"],
                 original_url=primary_image_dict["url"],
                 imagekit_url=primary_image_dict["url"],
                 alt_text=primary_image_dict["alt_text"],
