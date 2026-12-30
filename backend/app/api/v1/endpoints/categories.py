@@ -1,8 +1,8 @@
 import re
 from typing import Optional, List, Union
 from fastapi import APIRouter, HTTPException, Query, Path, Depends, status
-from sqlmodel import Session
-from app.core.database import get_session
+from sqlmodel import Session, select
+from app.core.database import engine, get_session
 from app.api.deps import get_current_admin
 from app.models.user import User
 from app.models.category import Category
@@ -21,7 +21,26 @@ def slugify(text: str) -> str:
 async def list_categories(
     parent_only: bool = Query(False, description="Filter only root level categories"),
     tree: bool = Query(False, description="Return nested hierarchical category tree"),
+    session: Session = Depends(get_session),
 ):
+    try:
+        Category.__table__.create(bind=engine, checkfirst=True)
+        db_cats = session.exec(select(Category)).all()
+        for c in db_cats:
+            if not repo.get_category(str(c.id)):
+                repo._categories.append({
+                    "id": c.id,
+                    "name": c.name,
+                    "slug": c.slug,
+                    "parent_id": c.parent_id,
+                    "description": c.description or "",
+                    "product_count": c.product_count or 0,
+                    "thumbnail_id": None,
+                })
+                repo._categories_by_id[c.id] = repo._categories[-1]
+                repo._categories_by_slug[c.slug.lower()] = repo._categories[-1]
+    except Exception:
+        pass
     return repo.get_categories(parent_only=parent_only, as_tree=tree)
 
 

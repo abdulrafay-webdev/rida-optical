@@ -3,7 +3,7 @@ import random
 from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session, select, func
-from app.core.database import get_session
+from app.core.database import engine, get_session
 from app.api.deps import get_current_admin
 from app.models.user import User
 from app.models.product import Product, ProductVariation
@@ -24,8 +24,46 @@ def slugify(text: str) -> str:
 async def list_admin_products(
     q: Optional[str] = Query(None, description="Search by title, SKU, or category"),
     category: Optional[str] = Query(None),
+    session: Session = Depends(get_session),
     admin: User = Depends(get_current_admin),
 ):
+    try:
+        Product.__table__.create(bind=engine, checkfirst=True)
+        db_products = session.exec(select(Product)).all()
+        for db_p in db_products:
+            if db_p.id not in repo._products_by_id:
+                cat_obj = repo._categories_by_id.get(db_p.primary_category_id) if db_p.primary_category_id else None
+                img_url = "https://ik.imagekit.io/ridaoptical/tr:w-600/default-frame.jpg"
+                if db_p.primary_image_id:
+                    asset = session.get(MediaAsset, db_p.primary_image_id)
+                    if asset and asset.imagekit_url:
+                        img_url = asset.imagekit_url
+                p_dict = {
+                    "id": db_p.id,
+                    "title": db_p.title,
+                    "slug": db_p.slug,
+                    "sku": db_p.sku,
+                    "base_price_pkr": db_p.base_price_pkr,
+                    "regular_price_pkr": db_p.regular_price_pkr,
+                    "sale_price_pkr": db_p.sale_price_pkr,
+                    "stock_status": db_p.stock_status,
+                    "is_featured": db_p.is_featured,
+                    "short_description": db_p.short_description or "",
+                    "description": db_p.description or "",
+                    "primary_category": cat_obj,
+                    "all_categories": [cat_obj] if cat_obj else [],
+                    "has_prescription_support": db_p.has_prescription_support,
+                    "primary_image": {"id": db_p.id * 10, "url": img_url, "alt_text": db_p.title},
+                    "gallery_images": [],
+                    "variations": [],
+                    "available_colors": [],
+                }
+                repo._products.insert(0, p_dict)
+                repo._products_by_id[db_p.id] = p_dict
+                repo._products_by_slug[db_p.slug.lower()] = p_dict
+    except Exception:
+        pass
+
     products = repo._products
     if q and q.strip():
         term = q.strip().lower()

@@ -29,6 +29,7 @@ import {
   ApiReviewItem,
 } from "@/lib/api";
 import { formatPricePKR } from "@/lib/utils";
+import { getOptimizedImageUrl } from "@/lib/imagekit";
 import {
   Package,
   Clock,
@@ -1267,11 +1268,14 @@ export default function AdminDashboardPage() {
                       {products.map((p) => (
                         <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
                           <td className="py-3 px-4">
-                            <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden relative shrink-0">
+                            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/80 overflow-hidden relative shrink-0 flex items-center justify-center">
                               <img
-                                src={p.image_url}
+                                src={getOptimizedImageUrl(p.image_url, { width: 200 })}
                                 alt={p.title}
-                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.src = "/images/placeholder-frame.svg";
+                                }}
+                                className="w-full h-full object-contain p-0.5"
                               />
                             </div>
                           </td>
