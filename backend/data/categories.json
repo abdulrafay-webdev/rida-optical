@@ -1,56 +1,20 @@
 [
   {
-    "id": 131,
-    "taxonomy_id": 131,
-    "name": "Contact Lenses",
-    "slug": "contatc-lenses",
-    "parent_id": null,
-    "product_count": 0,
-    "thumbnail_id": 5026
-  },
-  {
     "id": 133,
-    "taxonomy_id": 133,
     "name": "Eye Glasses",
     "slug": "eye-glasses",
     "parent_id": null,
-    "product_count": 16,
-    "thumbnail_id": 5027
-  },
-  {
-    "id": 167,
-    "taxonomy_id": 167,
-    "name": "Lenses (for glasses)",
-    "slug": "lenses-for-glasses",
-    "parent_id": null,
+    "description": "Prescription and fashion optical eyeglass frames",
     "product_count": 0,
-    "thumbnail_id": 5025
-  },
-  {
-    "id": 176,
-    "taxonomy_id": 176,
-    "name": "Screen Glass",
-    "slug": "screen-glass",
-    "parent_id": null,
-    "product_count": 1,
-    "thumbnail_id": 5028
+    "thumbnail_id": null
   },
   {
     "id": 132,
-    "taxonomy_id": 132,
     "name": "SunGlasses",
     "slug": "sunglasses",
     "parent_id": null,
-    "product_count": 1,
-    "thumbnail_id": 5031
-  },
-  {
-    "id": 177,
-    "taxonomy_id": 177,
-    "name": "Transition Glass",
-    "slug": "transition-glass",
-    "parent_id": null,
+    "description": "UV-protected and polarized sunglasses",
     "product_count": 0,
-    "thumbnail_id": 5030
+    "thumbnail_id": null
   }
 ]
