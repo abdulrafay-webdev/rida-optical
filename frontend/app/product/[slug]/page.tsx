@@ -1,12 +1,33 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PRODUCTS, getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { Product } from "@/types";
 import ProductDetailClient from "./ProductDetailClient";
+
+export const dynamicParams = true;
 
 interface ProductPageProps {
   params: Promise<{
     slug: string;
   }>;
+}
+
+async function resolveProduct(slug: string): Promise<Product | undefined> {
+  const local = getProductBySlug(slug);
+  if (local) return local;
+
+  try {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "https://rida-optical-backend.vercel.app";
+    const res = await fetch(`${apiBase}/api/v1/products/${encodeURIComponent(slug)}`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    return data as Product;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function generateStaticParams() {
@@ -19,7 +40,7 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await resolveProduct(slug);
 
   if (!product) {
     return {
@@ -35,19 +56,21 @@ export async function generateMetadata({
     openGraph: {
       title: `${product.title} — Rida Optical`,
       description: `Buy ${product.title} online with custom prescription lenses in Pakistan.`,
-      images: [
-        {
-          url: product.primary_image.url,
-          alt: product.title,
-        },
-      ],
+      images: product.primary_image?.url
+        ? [
+            {
+              url: product.primary_image.url,
+              alt: product.title,
+            },
+          ]
+        : [],
     },
   };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await resolveProduct(slug);
 
   if (!product) {
     notFound();
