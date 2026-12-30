@@ -27,16 +27,56 @@ def sync_db_products_to_repo(session: Session) -> None:
         db_products = session.exec(select(Product)).all()
         for db_p in db_products:
             if db_p.id not in repo._products_by_id:
-                cat_obj = (
-                    repo._categories_by_id.get(db_p.primary_category_id)
-                    if db_p.primary_category_id
-                    else None
-                )
+                # Resolve categories via ProductCategoryLink
+                links = session.exec(
+                    select(ProductCategoryLink).where(ProductCategoryLink.product_id == db_p.id)
+                ).all()
+                all_cats = [
+                    repo._categories_by_id[lnk.category_id]
+                    for lnk in links
+                    if lnk.category_id in repo._categories_by_id
+                ]
+                cat_obj = all_cats[0] if all_cats else None
+
                 img_url = "https://ik.imagekit.io/ridaoptical/tr:w-600/default-frame.jpg"
                 if db_p.primary_image_id:
                     asset = session.get(MediaAsset, db_p.primary_image_id)
                     if asset and asset.imagekit_url:
                         img_url = asset.imagekit_url
+
+                primary_img_dict = {
+                    "id": db_p.primary_image_id or (db_p.id * 10),
+                    "url": img_url,
+                    "alt_text": db_p.title,
+                }
+
+                # Resolve variations
+                db_vars = session.exec(
+                    select(ProductVariation).where(ProductVariation.product_id == db_p.id)
+                ).all()
+                vars_list = []
+                avail_colors = []
+                for v in db_vars:
+                    color_obj = {
+                        "name": v.color_name,
+                        "slug": v.color_slug,
+                        "hex_code": v.color_hex or "#000000",
+                    }
+                    vars_list.append({
+                        "variation_id": v.id,
+                        "title": v.title,
+                        "slug": v.slug,
+                        "sku": v.sku,
+                        "color": color_obj,
+                        "size": v.size,
+                        "price_pkr": v.price_pkr,
+                        "regular_price_pkr": v.regular_price_pkr,
+                        "sale_price_pkr": v.sale_price_pkr,
+                        "stock_status": v.stock_status,
+                        "image": primary_img_dict,
+                    })
+                    avail_colors.append(color_obj)
+
                 p_dict = {
                     "id": db_p.id,
                     "title": db_p.title,
@@ -50,18 +90,19 @@ def sync_db_products_to_repo(session: Session) -> None:
                     "short_description": db_p.short_description or "",
                     "description": db_p.description or "",
                     "primary_category": cat_obj,
-                    "all_categories": [cat_obj] if cat_obj else [],
+                    "all_categories": all_cats,
                     "has_prescription_support": db_p.has_prescription_support,
-                    "primary_image": {"id": db_p.id * 10, "url": img_url, "alt_text": db_p.title},
-                    "gallery_images": [],
-                    "variations": [],
-                    "available_colors": [],
+                    "primary_image": primary_img_dict,
+                    "gallery_images": [primary_img_dict],
+                    "variations_count": len(vars_list),
+                    "variations": vars_list,
+                    "available_colors": avail_colors,
                 }
                 repo._products.insert(0, p_dict)
                 repo._products_by_id[db_p.id] = p_dict
                 repo._products_by_slug[db_p.slug.lower()] = p_dict
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"sync_db_products_to_repo error: {e}")
 
 
 @router.get("", summary="Admin: List all products for catalog management")
