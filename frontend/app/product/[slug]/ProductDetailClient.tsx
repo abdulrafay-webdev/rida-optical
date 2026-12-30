@@ -32,7 +32,7 @@ export default function ProductDetailClient({
 
   // Selected variation index (default to first)
   const [selectedVarIndex, setSelectedVarIndex] = useState<number>(0);
-  const activeVariation = product.variations[selectedVarIndex];
+  const activeVariation = product.variations?.[selectedVarIndex];
 
   // Optical lens configuration state
   const [opticalSelection, setOpticalSelection] = useState<OpticalSelection>({
@@ -160,7 +160,7 @@ export default function ProductDetailClient({
 
 
             {/* Color Swatch Picker */}
-            {product.variations.length > 0 && (
+            {(product.variations?.length ?? 0) > 0 && (
               <ColorSwatchPicker
                 variations={product.variations}
                 selectedIndex={selectedVarIndex}
