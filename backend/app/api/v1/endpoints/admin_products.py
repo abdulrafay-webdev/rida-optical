@@ -46,8 +46,11 @@ def sync_db_products_to_repo(session: Session) -> None:
 
                 primary_img_dict = {
                     "id": db_p.primary_image_id or (db_p.id * 10),
+                    "title": f"{db_p.slug}-primary.jpg",
+                    "relative_path": img_url,
                     "url": img_url,
                     "alt_text": db_p.title,
+                    "file_exists_on_disk": True,
                 }
 
                 # Resolve variations
