@@ -105,10 +105,10 @@ export default function ProductCard({ product }: ProductCardProps) {
           </Link>
 
           {/* Color Swatch Dots */}
-          {product.variations.length > 0 && (
+          {(product.variations?.length ?? 0) > 0 && (
             <div className="flex items-center flex-wrap gap-1 sm:gap-1.5 my-1.5 sm:my-2">
               <span className="hidden sm:inline text-[10px] text-gray-400 font-medium mr-1">Colors:</span>
-              {product.variations.slice(0, 6).map((v, idx) => {
+              {product.variations!.slice(0, 6).map((v, idx) => {
                 const isSelected = selectedVariationIndex === idx;
                 const hex = getSoberSwatchColor(v.color.name, v.color.hex_code);
                 return (
@@ -129,8 +129,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                   />
                 );
               })}
-              {product.variations.length > 6 && (
-                <span className="text-[10px] text-gray-400">+{product.variations.length - 6}</span>
+              {(product.variations?.length ?? 0) > 6 && (
+                <span className="text-[10px] text-gray-400">+{(product.variations?.length ?? 0) - 6}</span>
               )}
             </div>
           )}

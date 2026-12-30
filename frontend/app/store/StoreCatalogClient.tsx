@@ -48,8 +48,8 @@ export default function StoreCatalogClient({
         (p) =>
           p.title.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q) ||
-          p.variations.some((v) => v.color.name.toLowerCase().includes(q))
+          (p.description && p.description.toLowerCase().includes(q)) ||
+          (p.variations && p.variations.some((v) => v.color.name.toLowerCase().includes(q)))
       );
     }
 
