@@ -4,13 +4,12 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Glasses } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
-import { PRODUCTS } from "@/lib/data";
 import { Product } from "@/types";
 
 export default function FeaturedProductsGrid() {
-  // Show 8 featured products on homepage, updated live from backend API
-  const [featured, setFeatured] = useState<Product[]>(PRODUCTS.slice(0, 8));
-  const [totalCount, setTotalCount] = useState<number>(PRODUCTS.length);
+  // Show 8 featured products on homepage, fetched live from backend API
+  const [featured, setFeatured] = useState<Product[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
 
   useEffect(() => {
     const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -56,11 +55,19 @@ export default function FeaturedProductsGrid() {
         </div>
 
         {/* 4-column product grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {featured.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="h-80 bg-white rounded-2xl border border-gray-200 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {featured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
 
         {/* Bottom CTA */}
         <div className="mt-12 text-center">
